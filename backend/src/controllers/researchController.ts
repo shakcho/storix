@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { logger } from '../utils/logger';
 import { AuthenticatedRequest } from '../middleware/auth';
+import { getOrCreateUser } from '../utils/getOrCreateUser';
 
 const prisma = new PrismaClient();
 
@@ -10,7 +11,7 @@ export class ResearchController {
   static async getProjectResearch(req: AuthenticatedRequest, res: Response) {
     try {
       const { projectId } = req.params;
-      const userId = req.user?.id;
+      const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -59,7 +60,7 @@ export class ResearchController {
         metadata, 
         tags = [] 
       } = req.body;
-      const userId = req.user?.id;
+      const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -116,7 +117,7 @@ export class ResearchController {
         metadata, 
         tags 
       } = req.body;
-      const userId = req.user?.id;
+      const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -152,7 +153,7 @@ export class ResearchController {
   static async deleteResearchFile(req: AuthenticatedRequest, res: Response) {
     try {
       const { researchId } = req.params;
-      const userId = req.user?.id;
+      const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -180,7 +181,7 @@ export class ResearchController {
   static async getResearchFile(req: AuthenticatedRequest, res: Response) {
     try {
       const { researchId } = req.params;
-      const userId = req.user?.id;
+      const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });

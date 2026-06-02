@@ -73,12 +73,15 @@ console.log('📁 File Storage Configuration:');
 try {
   const storageConfig = getFileStorageConfig();
   console.log(`   ✅ Storage Type: ${storageConfig.type}`);
-  
-  if (storageConfig.type === 'local') {
-    console.log(`   📂 Upload Path: ${storageConfig.local?.uploadPath}`);
-  } else if (storageConfig.type === 's3') {
-    console.log(`   🪣 S3 Bucket: ${storageConfig.s3?.bucket}`);
-    console.log(`   🌍 S3 Region: ${storageConfig.s3?.region}`);
+
+  if (storageConfig.type === 'gcs') {
+    console.log(`   🪣 GCS Bucket: ${storageConfig.gcs.bucket}`);
+    console.log(`   🌍 GCS Project: ${storageConfig.gcs.projectId || '(default credentials)'}`);
+  } else {
+    // rustfs or s3 (S3-compatible)
+    console.log(`   🪣 Bucket: ${storageConfig.s3.bucket}`);
+    console.log(`   🌍 Region: ${storageConfig.s3.region}`);
+    console.log(`   🔗 Endpoint: ${storageConfig.s3.endpoint || '(AWS S3 default)'}`);
   }
 } catch (error) {
   console.log(`   ❌ File storage configuration error: ${error}`);

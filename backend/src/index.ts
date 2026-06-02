@@ -24,6 +24,9 @@ import researchRoutes from './routes/researchRoutes';
 // Socket handlers
 import { setupSocketHandlers } from './services/socketService';
 
+// Storage
+import { storageProvider } from './services/storage';
+
 const app = express();
 const server = createServer(app);
 const io = new Server(server, {
@@ -133,7 +136,12 @@ server.listen(env.PORT, () => {
   logger.info(`🌐 Frontend URL: ${env.FRONTEND_URL}`);
   logger.info(`🗄️  Database: ${env.DATABASE_URL.split('@')[1] || 'Connected'}`);
   logger.info(`📁 File Storage: ${env.FILE_STORAGE_TYPE}`);
-  
+
+  // Initialize the storage backend (ensures the bucket exists).
+  storageProvider
+    .init()
+    .catch((error) => logger.error('Storage initialization failed:', error));
+
   if (isDevelopment) {
     logger.info(`🔧 Development mode enabled`);
   }

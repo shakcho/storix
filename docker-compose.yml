@@ -33,6 +33,29 @@ services:
       timeout: 5s
       retries: 5
 
+  # RustFS (S3-compatible object storage)
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: storix-rustfs
+    ports:
+      - "9000:9000" # S3 API
+      - "9001:9001" # console (rustfsadmin / rustfsadmin)
+    environment:
+      - RUSTFS_VOLUMES=/data
+      - RUSTFS_ADDRESS=0.0.0.0:9000
+      - RUSTFS_CONSOLE_ADDRESS=0.0.0.0:9001
+      - RUSTFS_CONSOLE_ENABLE=true
+      - RUSTFS_ACCESS_KEY=rustfsadmin
+      - RUSTFS_SECRET_KEY=rustfsadmin
+    volumes:
+      - rustfs_data:/data
+    healthcheck:
+      test: ["CMD", "sh", "-c", "curl -f http://127.0.0.1:9000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   # Backend API
   backend:
     build:
@@ -43,39 +66,49 @@ services:
       - NODE_ENV=development
       - DATABASE_URL=postgresql://storix:storix123@postgres:5432/storix
       - REDIS_URL=redis://redis:6379
-      - PORT=3001
-      - FRONTEND_URL=http://localhost:3000
+      - PORT=7431
+      - FRONTEND_URL=http://localhost:7430
+      # File storage — RustFS (S3-compatible) for local dev
+      - FILE_STORAGE_TYPE=rustfs
+      - S3_ENDPOINT=http://rustfs:9000
+      - S3_REGION=us-east-1
+      - S3_BUCKET=storix
+      - S3_ACCESS_KEY_ID=rustfsadmin
+      - S3_SECRET_ACCESS_KEY=rustfsadmin
+      - S3_FORCE_PATH_STYLE=true
     ports:
-      - "3001:3001"
+      - "7431:7431"
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      rustfs:
+        condition: service_healthy
     volumes:
       - ./backend:/app
       - /app/node_modules
-      - ./uploads:/app/uploads
     command: npm run dev
 
   # Frontend
   frontend:
     build:
-      context: .
+      context: ./frontend
       dockerfile: Dockerfile
     container_name: storix-frontend
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:3001
+      - NEXT_PUBLIC_API_URL=http://localhost:7431
     ports:
-      - "3000:3000"
+      - "7430:7430"
     depends_on:
       - backend
     volumes:
-      - .:/app
+      - ./frontend:/app
       - /app/node_modules
       - /app/.next
-    command: npm run dev
+    command: npm run dev -- -p 7430
 
 volumes:
   postgres_data:
   redis_data:
+  rustfs_data:

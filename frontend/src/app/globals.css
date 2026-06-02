@@ -1,0 +1,356 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light theme — "warm manuscript": cream paper, espresso ink, honey-gold
+       accent (same gold family as the dark theme), warm sand neutrals. */
+    --background: 38 34% 94%;
+    --foreground: 26 24% 15%;
+    --card: 42 50% 98%;
+    --card-foreground: 26 24% 15%;
+    --popover: 42 50% 98%;
+    --popover-foreground: 26 24% 15%;
+    --primary: 36 78% 40%;
+    --primary-foreground: 42 50% 98%;
+    --secondary: 38 26% 88%;
+    --secondary-foreground: 26 24% 20%;
+    --muted: 38 24% 89%;
+    --muted-foreground: 28 12% 40%;
+    /* Quiet hover surface (NOT the brand gold) so hover/focus states stay
+       subtle and text on them remains readable. Gold lives in --primary. */
+    --accent: 38 30% 85%;
+    --accent-foreground: 26 24% 20%;
+    --destructive: 4 64% 47%;
+    --destructive-foreground: 42 50% 98%;
+    --border: 36 24% 83%;
+    --input: 36 24% 83%;
+    --ring: 36 78% 40%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    /* Creative Writing Dark Theme - Warm, sophisticated */
+    --background: 30 8% 8%;
+    --foreground: 45 10% 95%;
+    --card: 30 8% 12%;
+    --card-foreground: 45 10% 95%;
+    --popover: 30 8% 12%;
+    --popover-foreground: 45 10% 95%;
+    --primary: 43 74% 66%;
+    --primary-foreground: 30 8% 8%;
+    --secondary: 30 8% 18%;
+    --secondary-foreground: 45 10% 95%;
+    --muted: 30 8% 18%;
+    --muted-foreground: 45 8% 65%;
+    /* Quiet elevated surface for hover/focus — keeps text readable in dark
+       mode. The gold accent lives in --primary, not here. */
+    --accent: 30 8% 24%;
+    --accent-foreground: 45 10% 95%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 45 10% 95%;
+    --border: 30 8% 22%;
+    --input: 30 8% 22%;
+    --ring: 43 74% 66%;
+    --chart-1: 43 74% 66%;
+    --chart-2: 38 70% 62%;
+    --chart-3: 48 78% 70%;
+    --chart-4: 33 68% 60%;
+    --chart-5: 53 72% 64%;
+    --radius: 0.75rem;
+    
+    /* Custom writing-specific colors */
+    --writing-glow: 43 74% 66%;
+    --writing-accent: 43 70% 60%;
+    --subtle-highlight: 30 8% 22%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-lato), sans-serif;
+    font-smoothing: antialiased;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  /* Default application title font */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-lustria), serif;
+    letter-spacing: -0.02em;
+  }
+  
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  /* Selection styling for creative writing feel */
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
+    color: hsl(var(--foreground));
+  }
+}
+  
+  /* Font family utilities */
+  .font-josefin {
+    font-family: var(--font-josefin), sans-serif;
+  }
+  
+  .font-lato {
+    font-family: var(--font-lato), sans-serif;
+  }
+  
+  .font-lustria {
+    font-family: var(--font-lustria), serif;
+  }
+  
+  .font-playfair {
+    font-family: var(--font-playfair), serif;
+  }
+  
+  .font-grotesk {
+    font-family: var(--font-grotesk), sans-serif;
+  }
+  
+  .font-epilogue {
+    font-family: var(--font-epilogue), sans-serif;
+  }
+  
+  .font-garamond {
+    font-family: var(--font-garamond), serif;
+  }
+  
+  .font-stardom {
+    font-family: var(--font-stardom), Georgia, serif;
+  }
+  
+  .font-melodrama {
+    font-family: var(--font-melodrama), system-ui, sans-serif;
+  }
+
+/* Custom animations */
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+.animate-shimmer {
+  animation: shimmer 3s infinite linear;
+  background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.03) 50%, transparent 100%);
+  background-size: 1000px 100%;
+}
+
+/* Subtle page/content entrance — short and small, not a sweeping slide. */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-shimmer {
+    animation: none;
+  }
+}
+
+/* Custom scrollbar for dark theme */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.5);
+}
+
+/* Custom styles for the writing editor */
+.writing-editor {
+  @apply min-h-screen bg-background;
+}
+
+/* Story content uses selected font pairing */
+.story-content .ProseMirror,
+.prose-writer .ProseMirror {
+  @apply outline-none text-foreground;
+  line-height: 2;
+  font-size: 18px;
+  min-height: 500px;
+}
+
+/* Enhanced prose styling for writing */
+.prose-writer .ProseMirror {
+  @apply text-foreground/90;
+}
+
+.prose-writer .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+  height: 0;
+  font-style: italic;
+  opacity: 0.5;
+}
+
+.prose-writer .ProseMirror:focus {
+  @apply outline-none;
+}
+
+.story-content .ProseMirror h1,
+.story-content h1,
+.prose-writer .ProseMirror h1 {
+  @apply text-4xl font-bold mb-6 mt-12 text-foreground leading-tight tracking-tight;
+}
+
+.story-content .ProseMirror h2,
+.story-content h2,
+.prose-writer .ProseMirror h2 {
+  @apply text-3xl font-semibold mb-5 mt-10 text-foreground leading-tight tracking-tight;
+}
+
+.story-content .ProseMirror h3,
+.story-content h3,
+.prose-writer .ProseMirror h3 {
+  @apply text-2xl font-medium mb-4 mt-8 text-foreground leading-tight;
+}
+
+.story-content .ProseMirror p,
+.story-content p,
+.prose-writer .ProseMirror p {
+  @apply mb-6 leading-loose;
+}
+
+.story-content .ProseMirror blockquote,
+.story-content blockquote,
+.prose-writer .ProseMirror blockquote {
+  @apply border-l-4 border-primary/50 pl-6 italic my-6 text-muted-foreground;
+}
+
+.story-content .ProseMirror ul,
+.story-content .ProseMirror ol {
+  @apply pl-6 mb-4;
+}
+
+.story-content .ProseMirror li {
+  @apply mb-2;
+}
+
+/* Sticky notes styles */
+.sticky-note {
+  @apply absolute bg-rose-50 border border-rose-200 rounded-lg p-3 shadow-lg;
+  min-width: 200px;
+  min-height: 150px;
+  resize: both;
+  overflow: auto;
+}
+
+.sticky-note.dark {
+  @apply bg-rose-900/30 border-rose-800/40 text-rose-50;
+}
+
+/* Collaboration cursors */
+.collaboration-cursor {
+  @apply absolute pointer-events-none;
+  height: 20px;
+  width: 2px;
+  background-color: #3b82f6;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* Highlight styles */
+.highlight {
+  @apply bg-rose-50 dark:bg-rose-900/30;
+  padding: 2px 4px;
+  border-radius: 2px;
+}
+
+.highlight.comment {
+  @apply bg-blue-200 dark:bg-blue-800;
+}
+
+.highlight.suggestion {
+  @apply bg-green-200 dark:bg-green-800;
+}
+
+/* Sidebar styles */
+.sidebar {
+  @apply bg-card border-r border-border;
+  transition: width 0.3s ease;
+}
+
+.sidebar.collapsed {
+  width: 60px;
+}
+
+.sidebar.expanded {
+  width: 300px;
+}
+
+/* Toolbar styles */
+.toolbar {
+  @apply bg-card border-b border-border p-2 flex items-center gap-2;
+}
+
+.toolbar-button {
+  @apply p-2 rounded hover:bg-accent transition-colors;
+}
+
+.toolbar-button.active {
+  @apply bg-primary text-primary-foreground;
+}
+
+/* Status bar styles */
+.status-bar {
+  @apply bg-muted border-t border-border px-4 py-2 text-sm text-muted-foreground flex items-center justify-between;
+}
+
+/* Loading animations */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Custom scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  @apply bg-muted;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-border rounded;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground;
+}

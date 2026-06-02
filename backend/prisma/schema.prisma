@@ -87,6 +87,7 @@ model Project {
 model Chapter {
   id          String   @id @default(cuid())
   title       String
+  subtitle    String?
   content     String?
   order       Int
   wordCount   Int      @default(0)

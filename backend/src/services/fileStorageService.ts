@@ -1,23 +1,13 @@
 import multer from 'multer';
 import path from 'path';
-import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
 import { logger } from '../utils/logger';
-import { getFileStorageConfig } from '../config/env';
-
-export interface FileStorageConfig {
-  type: 'local' | 's3';
-  localPath?: string;
-  s3Config?: {
-    bucket: string;
-    region: string;
-    accessKeyId: string;
-    secretAccessKey: string;
-  };
-}
+import { storageProvider } from './storage';
 
 export interface StoredFile {
   id: string;
+  /** Object key in the storage backend (also used for delete/download). */
+  key: string;
   filename: string;
   originalName: string;
   mimeType: string;
@@ -28,37 +18,9 @@ export interface StoredFile {
 }
 
 class FileStorageService {
-  private config: FileStorageConfig;
-  private uploadPath: string;
-
-  constructor(config: FileStorageConfig) {
-    this.config = config;
-    this.uploadPath = config.localPath || path.join(process.cwd(), 'uploads');
-    
-    // Ensure upload directory exists
-    if (config.type === 'local') {
-      this.ensureUploadDirectory();
-    }
-  }
-
-  private ensureUploadDirectory(): void {
-    if (!fs.existsSync(this.uploadPath)) {
-      fs.mkdirSync(this.uploadPath, { recursive: true });
-    }
-  }
-
-  // Multer configuration for file uploads
+  // Multer configuration for file uploads. Files are kept in memory so we can
+  // upload the buffer straight to the object store (RustFS / S3 / GCS).
   getMulterConfig() {
-    const storage = multer.diskStorage({
-      destination: (req, file, cb) => {
-        cb(null, this.uploadPath);
-      },
-      filename: (req, file, cb) => {
-        const uniqueName = `${uuidv4()}${path.extname(file.originalname)}`;
-        cb(null, uniqueName);
-      }
-    });
-
     const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
       // Define allowed file types
       const allowedTypes = [
@@ -84,7 +46,7 @@ class FileStorageService {
     };
 
     return multer({
-      storage,
+      storage: multer.memoryStorage(),
       fileFilter,
       limits: {
         fileSize: 50 * 1024 * 1024, // 50MB limit
@@ -97,30 +59,24 @@ class FileStorageService {
       const fileId = uuidv4();
       const fileExtension = path.extname(file.originalname);
       const filename = `${fileId}${fileExtension}`;
-      
-      let filePath: string;
-      let url: string | undefined;
+      const key = `uploads/${userId}/${storyId ?? 'misc'}/${filename}`;
 
-      if (this.config.type === 'local') {
-        filePath = path.join(this.uploadPath, filename);
-        url = `/uploads/${filename}`;
-      } else {
-        // S3 implementation would go here
-        throw new Error('S3 storage not implemented yet');
-      }
+      await storageProvider.put(key, file.buffer, file.mimetype);
+      const url = storageProvider.publicUrl(key);
 
       const storedFile: StoredFile = {
         id: fileId,
+        key,
         filename,
         originalName: file.originalname,
         mimeType: file.mimetype,
         size: file.size,
-        path: filePath,
+        path: key,
         url,
         createdAt: new Date()
       };
 
-      logger.info(`File stored: ${storedFile.originalName} (${storedFile.size} bytes)`);
+      logger.info(`File stored: ${storedFile.originalName} (${storedFile.size} bytes) -> ${key}`);
       return storedFile;
     } catch (error) {
       logger.error('File storage error:', error);
@@ -128,25 +84,13 @@ class FileStorageService {
     }
   }
 
-  async getFile(fileId: string): Promise<StoredFile | null> {
+  async deleteFile(key: string): Promise<boolean> {
     try {
-      // In a real implementation, you'd query the database for file metadata
-      // For now, we'll return null
-      return null;
-    } catch (error) {
-      logger.error('File retrieval error:', error);
-      return null;
-    }
-  }
-
-  async deleteFile(fileId: string): Promise<boolean> {
-    try {
-      // In a real implementation, you'd:
-      // 1. Get file metadata from database
-      // 2. Delete from storage (local filesystem or S3)
-      // 3. Remove database record
-      
-      logger.info(`File deleted: ${fileId}`);
+      // NOTE: file metadata persistence is still a TODO — callers pass the
+      // object key directly. Once files are tracked in the DB, resolve the key
+      // from the record and enforce ownership before deleting.
+      await storageProvider.delete(key);
+      logger.info(`File deleted: ${key}`);
       return true;
     } catch (error) {
       logger.error('File deletion error:', error);
@@ -154,57 +98,38 @@ class FileStorageService {
     }
   }
 
-  async getFileUrl(fileId: string): Promise<string | null> {
+  async getFileUrl(key: string): Promise<string | null> {
     try {
-      const file = await this.getFile(fileId);
-      return file?.url || null;
+      return await storageProvider.getSignedUrl(key, 3600);
     } catch (error) {
       logger.error('File URL retrieval error:', error);
       return null;
     }
   }
 
-  // Generate presigned URL for S3 (for future implementation)
-  async generatePresignedUrl(fileId: string, expiresIn: number = 3600): Promise<string | null> {
+  // Generate a time-limited signed URL for an object.
+  async generatePresignedUrl(key: string, expiresIn: number = 3600): Promise<string | null> {
     try {
-      if (this.config.type === 's3') {
-        // S3 presigned URL implementation would go here
-        throw new Error('S3 presigned URLs not implemented yet');
-      }
-      
-      // For local storage, return the direct URL
-      return await this.getFileUrl(fileId);
+      return await storageProvider.getSignedUrl(key, expiresIn);
     } catch (error) {
       logger.error('Presigned URL generation error:', error);
       return null;
     }
   }
 
-  // Get file statistics
+  // Aggregate storage statistics from the backing bucket.
   async getStorageStats(): Promise<{
     totalFiles: number;
     totalSize: number;
     availableSpace: number;
   }> {
     try {
-      if (this.config.type === 'local') {
-        const files = fs.readdirSync(this.uploadPath);
-        let totalSize = 0;
-        
-        for (const file of files) {
-          const filePath = path.join(this.uploadPath, file);
-          const stats = fs.statSync(filePath);
-          totalSize += stats.size;
-        }
-
-        return {
-          totalFiles: files.length,
-          totalSize,
-          availableSpace: 0 // Would need to calculate available disk space
-        };
-      }
-      
-      return { totalFiles: 0, totalSize: 0, availableSpace: 0 };
+      const { totalFiles, totalSize } = await storageProvider.stat();
+      return {
+        totalFiles,
+        totalSize,
+        availableSpace: 0 // object storage is effectively unbounded
+      };
     } catch (error) {
       logger.error('Storage stats error:', error);
       return { totalFiles: 0, totalSize: 0, availableSpace: 0 };
@@ -212,12 +137,4 @@ class FileStorageService {
   }
 }
 
-// Initialize with validated environment configuration
-const storageConfig = getFileStorageConfig();
-const fileStorageConfig: FileStorageConfig = {
-  type: storageConfig.type,
-  localPath: storageConfig.local?.uploadPath,
-  s3Config: storageConfig.s3 || undefined
-};
-
-export const fileStorageService = new FileStorageService(fileStorageConfig);
+export const fileStorageService = new FileStorageService();

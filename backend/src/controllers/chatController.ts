@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { logger } from '../utils/logger';
 import { AuthenticatedRequest } from '../middleware/auth';
+import { getOrCreateUser } from '../utils/getOrCreateUser';
 
 const prisma = new PrismaClient();
 
@@ -10,7 +11,7 @@ export class ChatController {
   static async getProjectChats(req: AuthenticatedRequest, res: Response) {
     try {
       const { projectId } = req.params;
-      const userId = req.user?.id;
+      const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -56,7 +57,7 @@ export class ChatController {
   static async createChat(req: AuthenticatedRequest, res: Response) {
     try {
       const { projectId, title = 'New Chat' } = req.body;
-      const userId = req.user?.id;
+      const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -105,7 +106,7 @@ export class ChatController {
   static async getChatMessages(req: AuthenticatedRequest, res: Response) {
     try {
       const { chatId } = req.params;
-      const userId = req.user?.id;
+      const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -139,7 +140,7 @@ export class ChatController {
     try {
       const { chatId } = req.params;
       const { content, role = 'user' } = req.body;
-      const userId = req.user?.id;
+      const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -191,7 +192,7 @@ export class ChatController {
     try {
       const { chatId } = req.params;
       const { title } = req.body;
-      const userId = req.user?.id;
+      const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -226,7 +227,7 @@ export class ChatController {
   static async deleteChat(req: AuthenticatedRequest, res: Response) {
     try {
       const { chatId } = req.params;
-      const userId = req.user?.id;
+      const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });

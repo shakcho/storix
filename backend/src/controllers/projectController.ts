@@ -2,38 +2,9 @@ import { Response, NextFunction } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { logger } from '../utils/logger';
 import { AuthenticatedRequest } from '../middleware/auth';
+import { getOrCreateUser } from '../utils/getOrCreateUser';
 
 const prisma = new PrismaClient();
-
-// Helper function to get or create user from Clerk ID
-async function getOrCreateUser(clerkId: string, userData?: any): Promise<string> {
-  try {
-    // First, try to find existing user by clerkId
-    let user = await prisma.user.findUnique({
-      where: { clerkId }
-    });
-
-    if (!user) {
-      // Create new user if doesn't exist
-      user = await prisma.user.create({
-        data: {
-          clerkId,
-          email: userData?.email || `user-${clerkId}@example.com`,
-          username: userData?.username || `user-${clerkId}`,
-          firstName: userData?.firstName,
-          lastName: userData?.lastName,
-          imageUrl: userData?.imageUrl
-        }
-      });
-      logger.info(`Created new user for Clerk ID: ${clerkId}`);
-    }
-
-    return user.id;
-  } catch (error) {
-    logger.error('Error getting or creating user:', error);
-    throw error;
-  }
-}
 
 export class ProjectController {
   // Get all projects for the authenticated user
@@ -388,11 +359,13 @@ export class ProjectController {
   static async getChapters(req: AuthenticatedRequest, res: Response) {
     try {
       const { id } = req.params;
-      const userId = req.user?.id;
+      const clerkId = req.userId;
 
-      if (!userId) {
+      if (!clerkId) {
         return res.status(401).json({ error: 'Unauthorized' });
       }
+
+      const userId = await getOrCreateUser(clerkId, req.user);
 
       if (!id) {
         return res.status(400).json({ error: 'Project ID is required' });
@@ -428,12 +401,14 @@ export class ProjectController {
   static async createChapter(req: AuthenticatedRequest, res: Response) {
     try {
       const { id } = req.params;
-      const userId = req.user?.id;
-      const { title, content, order } = req.body;
+      const clerkId = req.userId;
+      const { title, subtitle, content, order } = req.body;
 
-      if (!userId) {
+      if (!clerkId) {
         return res.status(401).json({ error: 'Unauthorized' });
       }
+
+      const userId = await getOrCreateUser(clerkId, req.user);
 
       if (!id) {
         return res.status(400).json({ error: 'Project ID is required' });
@@ -474,6 +449,7 @@ export class ProjectController {
       const chapter = await prisma.chapter.create({
         data: {
           title: title.trim(),
+          subtitle: subtitle?.trim() || null,
           content: content?.trim(),
           order: chapterOrder,
           wordCount,
@@ -594,6 +570,7 @@ export class ProjectController {
         where: { id: chapterId },
         data: {
           ...(updates.title && { title: updates.title.trim() }),
+          ...(updates.subtitle !== undefined && { subtitle: updates.subtitle?.trim() || null }),
           ...(updates.content !== undefined && { content: updates.content?.trim() }),
           ...(updates.order !== undefined && { order: updates.order }),
           wordCount,

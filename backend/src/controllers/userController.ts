@@ -1,5 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
+import { PrismaClient } from '@prisma/client';
 import { AuthenticatedRequest } from '../middleware/auth';
+
+const prisma = new PrismaClient();
 
 export const userController = {
   getProfile: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
@@ -248,21 +251,85 @@ export const userController = {
 
   getStats: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
-      const userId = req.userId!;
-      
-      // TODO: Implement stats retrieval
-      const stats = {
-        totalStories: 0,
+      // req.userId is the Clerk ID (set by the auth middleware).
+      const clerkId = req.userId!;
+
+      const emptyStats = {
+        totalProjects: 0,
         totalWords: 0,
         totalCharacters: 0,
         totalChapters: 0,
+        projectsCompleted: 0,
         writingStreak: 0,
-        averageWordsPerDay: 0,
-        mostProductiveDay: 'Monday',
-        favoriteGenre: 'Fantasy'
+        aiResponses: 0,
+        favoriteGenre: null as string | null,
       };
 
-      res.json(stats);
+      const user = await prisma.user.findUnique({
+        where: { clerkId },
+        select: { id: true },
+      });
+
+      // A brand-new user may not have a DB row yet (created lazily on first
+      // project write) — report zeroes rather than fabricating numbers.
+      if (!user) {
+        return res.json(emptyStats);
+      }
+
+      const userId = user.id;
+
+      const [aggregate, projectsCompleted, totalChapters, aiResponses, genreGroups, versions] =
+        await Promise.all([
+          prisma.project.aggregate({
+            where: { authorId: userId },
+            _sum: { wordCount: true, characterCount: true },
+            _count: { _all: true },
+          }),
+          prisma.project.count({
+            where: { authorId: userId, status: { in: ['completed', 'published'] } },
+          }),
+          prisma.chapter.count({ where: { project: { authorId: userId } } }),
+          prisma.chatMessage.count({ where: { role: 'assistant', chat: { userId } } }),
+          prisma.project.groupBy({
+            by: ['genre'],
+            where: { authorId: userId, genre: { not: null } },
+            _count: { genre: true },
+            orderBy: { _count: { genre: 'desc' } },
+            take: 1,
+          }),
+          // Distinct calendar days the user saved a version, used for the streak.
+          prisma.version.findMany({
+            where: { userId },
+            select: { createdAt: true },
+            orderBy: { createdAt: 'desc' },
+            take: 500,
+          }),
+        ]);
+
+      // Writing streak = consecutive calendar days (ending today, or yesterday
+      // if nothing has been written yet today) with at least one saved version.
+      const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+      const activeDays = new Set(versions.map((v) => dayKey(v.createdAt)));
+      let writingStreak = 0;
+      const cursor = new Date();
+      if (!activeDays.has(dayKey(cursor))) {
+        cursor.setDate(cursor.getDate() - 1); // grace: today not written yet
+      }
+      while (activeDays.has(dayKey(cursor))) {
+        writingStreak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      res.json({
+        totalProjects: aggregate._count._all,
+        totalWords: aggregate._sum.wordCount ?? 0,
+        totalCharacters: aggregate._sum.characterCount ?? 0,
+        totalChapters,
+        projectsCompleted,
+        writingStreak,
+        aiResponses,
+        favoriteGenre: genreGroups[0]?.genre ?? null,
+      });
     } catch (error) {
       next(error);
     }

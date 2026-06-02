@@ -24,15 +24,25 @@ const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
   GOOGLE_API_KEY: z.string().optional(),
 
-  // File Storage
-  FILE_STORAGE_TYPE: z.enum(['local', 's3']).default('local'),
-  UPLOAD_PATH: z.string().default('uploads'),
+  // File Storage: rustfs (local S3-compatible) | s3 (AWS) | gcs (Google Cloud Storage)
+  FILE_STORAGE_TYPE: z.enum(['rustfs', 's3', 'gcs']).default('rustfs'),
 
-  // S3 Configuration (required if FILE_STORAGE_TYPE is 's3')
+  // S3-compatible Configuration (used when FILE_STORAGE_TYPE is 'rustfs' or 's3')
+  S3_ENDPOINT: z.string().optional(),
+  S3_REGION: z.string().default('us-east-1'),
   S3_BUCKET: z.string().optional(),
-  S3_REGION: z.string().optional(),
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
+  S3_FORCE_PATH_STYLE: z
+    .string()
+    .default('true')
+    .transform((v) => v !== 'false'),
+  S3_PUBLIC_URL: z.string().optional(),
+
+  // Google Cloud Storage Configuration (used when FILE_STORAGE_TYPE is 'gcs')
+  GCS_BUCKET: z.string().optional(),
+  GCS_PROJECT_ID: z.string().optional(),
+  GCS_KEY_FILENAME: z.string().optional(),
 
   // Redis (optional)
   REDIS_URL: z.string().optional(),
@@ -52,17 +62,23 @@ const parseEnv = () => {
   try {
     const env = envSchema.parse(process.env);
     
-    // Additional validation for S3 configuration
+    // Additional validation per storage backend.
     if (env.FILE_STORAGE_TYPE === 's3') {
-      const s3Required = ['S3_BUCKET', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'];
+      const s3Required = ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'];
       const missingS3Vars = s3Required.filter(key => !process.env[key]);
-      
+
       if (missingS3Vars.length > 0) {
         throw new Error(
           `S3 storage is enabled but missing required environment variables: ${missingS3Vars.join(', ')}`
         );
       }
+    } else if (env.FILE_STORAGE_TYPE === 'gcs') {
+      if (!env.GCS_BUCKET) {
+        throw new Error('GCS storage is enabled but GCS_BUCKET is not set');
+      }
     }
+    // 'rustfs' needs no hard validation — getFileStorageConfig() applies
+    // local-dev defaults (localhost:9000, bucket "storix", rustfsadmin keys).
 
     // Validate that at least one AI API key is provided
     const aiKeys = [env.OPENAI_API_KEY, env.ANTHROPIC_API_KEY, env.GOOGLE_API_KEY];
@@ -122,19 +138,45 @@ export const getAiConfig = () => ({
   google: env.GOOGLE_API_KEY ? { apiKey: env.GOOGLE_API_KEY } : null,
 });
 
-// File Storage Configuration
-export const getFileStorageConfig = () => ({
-  type: env.FILE_STORAGE_TYPE,
-  local: {
-    uploadPath: env.UPLOAD_PATH,
-  },
-  s3: env.FILE_STORAGE_TYPE === 's3' ? {
-    bucket: env.S3_BUCKET!,
-    region: env.S3_REGION!,
-    accessKeyId: env.S3_ACCESS_KEY_ID!,
-    secretAccessKey: env.S3_SECRET_ACCESS_KEY!,
-  } : null,
-});
+// File Storage Configuration — returns a discriminated config consumed by the
+// storage provider factory (see services/storage/index.ts).
+import type { StorageConfig } from '../services/storage/types';
+
+// Frictionless local-dev defaults for the RustFS container in docker-compose.
+const RUSTFS_DEFAULTS = {
+  endpoint: 'http://localhost:9000',
+  bucket: 'storix',
+  accessKeyId: 'rustfsadmin',
+  secretAccessKey: 'rustfsadmin',
+};
+
+export const getFileStorageConfig = (): StorageConfig => {
+  if (env.FILE_STORAGE_TYPE === 'gcs') {
+    return {
+      type: 'gcs',
+      gcs: {
+        bucket: env.GCS_BUCKET!,
+        projectId: env.GCS_PROJECT_ID,
+        keyFilename: env.GCS_KEY_FILENAME,
+      },
+    };
+  }
+
+  const isRustfs = env.FILE_STORAGE_TYPE === 'rustfs';
+  return {
+    type: env.FILE_STORAGE_TYPE,
+    s3: {
+      endpoint: env.S3_ENDPOINT || (isRustfs ? RUSTFS_DEFAULTS.endpoint : undefined),
+      region: env.S3_REGION,
+      bucket: env.S3_BUCKET || (isRustfs ? RUSTFS_DEFAULTS.bucket : ''),
+      accessKeyId: env.S3_ACCESS_KEY_ID || (isRustfs ? RUSTFS_DEFAULTS.accessKeyId : ''),
+      secretAccessKey:
+        env.S3_SECRET_ACCESS_KEY || (isRustfs ? RUSTFS_DEFAULTS.secretAccessKey : ''),
+      forcePathStyle: env.S3_FORCE_PATH_STYLE,
+      publicUrl: env.S3_PUBLIC_URL,
+    },
+  };
+};
 
 // Database Configuration
 export const getDatabaseConfig = () => ({

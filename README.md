@@ -95,7 +95,9 @@ A comprehensive platform for professional and hobbyist writers to create, collab
 
    ```bash
    # Install frontend dependencies
+   cd frontend
    npm install
+   cd ..
 
    # Install backend dependencies
    cd backend
@@ -106,7 +108,8 @@ A comprehensive platform for professional and hobbyist writers to create, collab
 3. **Set up environment variables**
 
    ```bash
-   cp env.example .env.local
+   cp env.frontend.example frontend/.env.local
+   cp env.backend.example  backend/.env
    ```
 
    Update the environment variables with your actual values:
@@ -119,6 +122,10 @@ A comprehensive platform for professional and hobbyist writers to create, collab
 4. **Set up the database**
 
    ```bash
+   # Start PostgreSQL, Redis, and RustFS in Docker
+   docker compose up -d postgres redis rustfs
+
+   # Generate the Prisma client and create the tables
    cd backend
    npx prisma generate
    npx prisma db push
@@ -128,33 +135,37 @@ A comprehensive platform for professional and hobbyist writers to create, collab
 5. **Start the development servers**
 
    ```bash
-   # Start backend server
-   cd backend
-   npm run dev
+   # Start Docker services + frontend (:7430) + backend (:7431) in one command
+   ./scripts/dev.sh
 
-   # In a new terminal, start frontend server
-   npm run dev
+   # ...or run them individually:
+   cd backend && npm run dev               # backend on :7431
+   cd frontend && npm run dev -- -p 7430   # frontend on :7430 (new terminal)
    ```
 
 6. **Open your browser**
-   Navigate to `http://localhost:3000`
+   Navigate to `http://localhost:7430`
 
 ## Project Structure
 
 ```
 storix/
-├── src/                          # Frontend source code
-│   ├── app/                      # Next.js App Router
-│   │   ├── dashboard/            # Dashboard pages
-│   │   ├── sign-in/              # Authentication pages
-│   │   └── sign-up/
-│   ├── components/               # React components
-│   │   ├── ui/                   # Shadcn/ui components
-│   │   ├── dashboard/            # Dashboard components
-│   │   └── editor/               # Writing editor components
-│   ├── hooks/                    # Custom React hooks
-│   ├── lib/                      # Utility functions
-│   └── types/                    # TypeScript type definitions
+├── frontend/                     # Frontend (Next.js) app
+│   ├── src/                      # Frontend source code
+│   │   ├── app/                  # Next.js App Router
+│   │   │   ├── dashboard/        # Dashboard pages
+│   │   │   ├── sign-in/          # Authentication pages
+│   │   │   └── sign-up/
+│   │   ├── components/           # React components
+│   │   │   ├── ui/               # Shadcn/ui components
+│   │   │   ├── dashboard/        # Dashboard components
+│   │   │   └── editor/           # Writing editor components
+│   │   ├── hooks/                # Custom React hooks
+│   │   ├── lib/                  # Utility functions
+│   │   └── types/                # TypeScript type definitions
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── Dockerfile
 ├── backend/                      # Backend source code
 │   ├── src/
 │   │   ├── controllers/          # Route controllers
