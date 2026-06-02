@@ -9,6 +9,7 @@ real-time collaboration, story-bible planning (characters/worlds/research/notes)
 export/publishing. See `README.md` for the full feature list.
 
 It is a **full-stack monorepo** with three top-level parts:
+
 - **`frontend/`** — Next.js 14 (App Router), React 18, TypeScript, Tailwind + shadcn/ui
 - **`backend/`** — Node/Express + Prisma + PostgreSQL, with Socket.io real-time
 - **root** — `docker-compose.yml`, `env.frontend.example` / `env.backend.example`, `scripts/`, and shared docs
@@ -20,6 +21,7 @@ Auth is **Clerk** on both sides; **PostgreSQL** and **Redis** run via Docker
 ## Commands
 
 Frontend (run from `frontend/` — `frontend/package.json`):
+
 ```bash
 cd frontend
 npm run dev          # next dev on :7430 (expects backend on http://localhost:7431)
@@ -30,6 +32,7 @@ npm run type-check   # tsc --noEmit
 ```
 
 Backend (run from `backend/` — `backend/package.json`):
+
 ```bash
 cd backend
 npm run dev          # nodemon src/index.ts (Express + Socket.io on :7431)
@@ -46,6 +49,7 @@ npx prisma studio    # inspect the DB
 ```
 
 Infra & first-time setup:
+
 ```bash
 ./scripts/setup.sh                       # installs deps, starts Docker Postgres+Redis+RustFS, pushes schema
 ./scripts/dev.sh                         # starts Docker services + frontend (:7430) + backend (:7431) in one command
@@ -54,6 +58,7 @@ docker compose up -d postgres redis rustfs   # Postgres (:5432) + Redis (:6379) 
 cp env.frontend.example frontend/.env.local  # frontend env (NEXT_PUBLIC_CLERK_*, CLERK_SECRET_KEY, NEXT_PUBLIC_API_URL)
 cp env.backend.example  backend/.env         # backend env (DATABASE_URL, CLERK_*, AI keys, file storage)
 ```
+
 The two env templates are **non-overlapping** — frontend-only vars live in `env.frontend.example`,
 backend-only vars in `env.backend.example`. Don't merge them; duplicate keys (e.g. `CLERK_SECRET_KEY`
 appearing twice in one file) cause the later value to silently win.
@@ -65,6 +70,7 @@ service. Redis is optional (caching/sessions). `docker compose up` can also run 
 ## Architecture
 
 **Data flow (single source of truth = backend Prisma DB):**
+
 ```
 React component
   → React Query hook (frontend/src/hooks/use-*.ts)
@@ -73,6 +79,7 @@ React component
         → Express route (backend/src/routes/)
           → controller (backend/src/controllers/) → Prisma → PostgreSQL
 ```
+
 The frontend has **no direct DB access** — everything goes through the REST API. Real-time
 collaboration goes over **Socket.io** (`backend/src/services/socketService.ts`, wired in
 `backend/src/index.ts`) plus **Yjs / y-websocket** for collaborative editing.

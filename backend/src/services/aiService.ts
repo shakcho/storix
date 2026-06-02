@@ -22,11 +22,13 @@ export interface AIRequest {
 
 export interface AIResponse {
   content: string;
-  usage?: {
-    promptTokens: number;
-    completionTokens: number;
-    totalTokens: number;
-  } | undefined;
+  usage?:
+    | {
+        promptTokens: number;
+        completionTokens: number;
+        totalTokens: number;
+      }
+    | undefined;
 }
 
 class AIService {
@@ -44,7 +46,7 @@ class AIService {
 
       const openai = new OpenAI(config);
       this.models.set(model.id, openai);
-      
+
       logger.info(`Initialized AI model: ${model.name} (${model.provider})`);
     } catch (error) {
       logger.error(`Failed to initialize AI model ${model.name}:`, error);
@@ -55,19 +57,19 @@ class AIService {
   async generateText(request: AIRequest, modelId?: string): Promise<AIResponse> {
     try {
       const model = this.getModel(modelId);
-      
+
       const messages: any[] = [];
-      
+
       if (request.systemPrompt) {
         messages.push({
           role: 'system',
-          content: request.systemPrompt
+          content: request.systemPrompt,
         });
       }
-      
+
       messages.push({
         role: 'user',
-        content: request.prompt
+        content: request.prompt,
       });
 
       const response = await model.chat.completions.create({
@@ -78,11 +80,13 @@ class AIService {
       });
 
       const content = response.choices[0]?.message?.content || '';
-      const usage = response.usage ? {
-        promptTokens: response.usage.prompt_tokens,
-        completionTokens: response.usage.completion_tokens,
-        totalTokens: response.usage.total_tokens,
-      } : undefined;
+      const usage = response.usage
+        ? {
+            promptTokens: response.usage.prompt_tokens,
+            completionTokens: response.usage.completion_tokens,
+            totalTokens: response.usage.total_tokens,
+          }
+        : undefined;
 
       return { content, usage };
     } catch (error) {
@@ -102,23 +106,29 @@ class AIService {
       prompt,
       systemPrompt,
       maxTokens: 500,
-      temperature: 0.8
+      temperature: 0.8,
     });
   }
 
-  async improveWriting(text: string, improvementType: 'grammar' | 'style' | 'clarity' | 'flow'): Promise<AIResponse> {
+  async improveWriting(
+    text: string,
+    improvementType: 'grammar' | 'style' | 'clarity' | 'flow'
+  ): Promise<AIResponse> {
     const systemPrompts = {
-      grammar: 'You are a grammar and syntax expert. Fix any grammatical errors, punctuation issues, and syntax problems while preserving the original meaning and style.',
-      style: 'You are a writing style expert. Improve the writing style, word choice, and sentence structure while maintaining the author\'s voice.',
-      clarity: 'You are a clarity expert. Make the text clearer, more concise, and easier to understand while preserving the original meaning.',
-      flow: 'You are a writing flow expert. Improve the flow, transitions, and overall readability of the text.'
+      grammar:
+        'You are a grammar and syntax expert. Fix any grammatical errors, punctuation issues, and syntax problems while preserving the original meaning and style.',
+      style:
+        "You are a writing style expert. Improve the writing style, word choice, and sentence structure while maintaining the author's voice.",
+      clarity:
+        'You are a clarity expert. Make the text clearer, more concise, and easier to understand while preserving the original meaning.',
+      flow: 'You are a writing flow expert. Improve the flow, transitions, and overall readability of the text.',
     };
 
     return this.generateText({
       prompt: `Please improve this text for ${improvementType}:\n\n${text}`,
       systemPrompt: systemPrompts[improvementType],
       maxTokens: Math.max(text.length * 2, 1000),
-      temperature: 0.3
+      temperature: 0.3,
     });
   }
 
@@ -134,7 +144,7 @@ class AIService {
       prompt: `Create a detailed character description for a ${characterType}${genre ? ` in the ${genre} genre` : ''}.`,
       systemPrompt,
       maxTokens: 800,
-      temperature: 0.7
+      temperature: 0.7,
     });
   }
 
@@ -150,23 +160,29 @@ class AIService {
       prompt: `Create detailed world-building for a ${genre} story${setting ? ` set in ${setting}` : ''}.`,
       systemPrompt,
       maxTokens: 1000,
-      temperature: 0.8
+      temperature: 0.8,
     });
   }
 
-  async analyzeText(text: string, analysisType: 'sentiment' | 'pacing' | 'tone' | 'readability'): Promise<AIResponse> {
+  async analyzeText(
+    text: string,
+    analysisType: 'sentiment' | 'pacing' | 'tone' | 'readability'
+  ): Promise<AIResponse> {
     const systemPrompts = {
-      sentiment: 'You are a sentiment analysis expert. Analyze the emotional tone and mood of the text.',
-      pacing: 'You are a pacing analysis expert. Analyze the rhythm, tempo, and flow of the narrative.',
-      tone: 'You are a tone analysis expert. Analyze the author\'s voice, attitude, and writing style.',
-      readability: 'You are a readability expert. Analyze the complexity, clarity, and accessibility of the text.'
+      sentiment:
+        'You are a sentiment analysis expert. Analyze the emotional tone and mood of the text.',
+      pacing:
+        'You are a pacing analysis expert. Analyze the rhythm, tempo, and flow of the narrative.',
+      tone: "You are a tone analysis expert. Analyze the author's voice, attitude, and writing style.",
+      readability:
+        'You are a readability expert. Analyze the complexity, clarity, and accessibility of the text.',
     };
 
     return this.generateText({
       prompt: `Please analyze this text for ${analysisType}:\n\n${text}`,
       systemPrompt: systemPrompts[analysisType],
       maxTokens: 300,
-      temperature: 0.3
+      temperature: 0.3,
     });
   }
 
@@ -189,7 +205,7 @@ class AIService {
       await this.initializeModel(model);
       const response = await this.generateText({
         prompt: 'Hello, this is a test message.',
-        maxTokens: 10
+        maxTokens: 10,
       });
       return !!response.content;
     } catch (error) {

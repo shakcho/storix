@@ -2,17 +2,23 @@
 
 /**
  * Environment Validation Script
- * 
+ *
  * This script validates that all required environment variables are present
  * and correctly formatted before starting the application.
- * 
+ *
  * Usage:
  *   npm run validate-env
  *   or
  *   npx ts-node src/scripts/validate-env.ts
  */
 
-import { env, getAiConfig, getFileStorageConfig, getClerkConfig, getDatabaseConfig } from '../config/env';
+import {
+  env,
+  getAiConfig,
+  getFileStorageConfig,
+  getClerkConfig,
+  getDatabaseConfig,
+} from '../config/env';
 
 console.log('🔍 Validating environment configuration...\n');
 
@@ -42,7 +48,9 @@ try {
   const clerkConfig = getClerkConfig();
   console.log(`   ✅ Secret Key: ${clerkConfig.secretKey ? 'Configured' : 'Missing'}`);
   console.log(`   ✅ Publishable Key: ${clerkConfig.publishableKey ? 'Configured' : 'Missing'}`);
-  console.log(`   ${clerkConfig.webhookSecret ? '✅' : '⚠️ '} Webhook Secret: ${clerkConfig.webhookSecret ? 'Configured' : 'Optional'}`);
+  console.log(
+    `   ${clerkConfig.webhookSecret ? '✅' : '⚠️ '} Webhook Secret: ${clerkConfig.webhookSecret ? 'Configured' : 'Optional'}`
+  );
 } catch (error) {
   console.log(`   ❌ Clerk configuration error: ${error}`);
 }
@@ -53,11 +61,11 @@ console.log('🤖 AI Configuration:');
 try {
   const aiConfig = getAiConfig();
   const providers = [];
-  
+
   if (aiConfig.openai) providers.push('OpenAI');
   if (aiConfig.anthropic) providers.push('Anthropic');
   if (aiConfig.google) providers.push('Google');
-  
+
   if (providers.length > 0) {
     console.log(`   ✅ AI Providers: ${providers.join(', ')}`);
   } else {

@@ -25,12 +25,10 @@ export default function SettingsPage() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-4xl mx-auto space-y-8">
+      <div className="mx-auto max-w-4xl space-y-8">
         <div>
-          <h1 className="text-4xl font-bold mb-2">Settings</h1>
-          <p className="text-muted-foreground">
-            Customize your writing experience
-          </p>
+          <h1 className="mb-2 text-4xl font-bold">Settings</h1>
+          <p className="text-muted-foreground">Customize your writing experience</p>
         </div>
 
         <Card>
@@ -40,9 +38,9 @@ export default function SettingsPage() {
               Font Pairing
             </CardTitle>
             <CardDescription>
-              Choose a font combination for your story writing pages. 
-              This will apply to your stories, chapters, and writing editor.
-              The main application uses Lustria + Lato for optimal UI readability.
+              Choose a font combination for your story writing pages. This will apply to your
+              stories, chapters, and writing editor. The main application uses Lustria + Lato for
+              optimal UI readability.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -54,10 +52,8 @@ export default function SettingsPage() {
               {Object.entries(fontPairings).map(([key, pairing]) => (
                 <div
                   key={key}
-                  className={`relative flex items-start space-x-4 rounded-lg border-2 p-6 transition-[background-color,border-color] duration-200 ease-out-strong cursor-pointer hover:bg-accent/50 ${
-                    selectedPairing === key
-                      ? 'border-primary bg-accent'
-                      : 'border-border'
+                  className={`relative flex cursor-pointer items-start space-x-4 rounded-lg border-2 p-6 transition-[background-color,border-color] duration-200 ease-out-strong hover:bg-accent/50 ${
+                    selectedPairing === key ? 'border-primary bg-accent' : 'border-border'
                   }`}
                   onClick={() => setSelectedPairing(key as FontPairing)}
                 >
@@ -65,33 +61,29 @@ export default function SettingsPage() {
                   <div className="flex-1 space-y-4">
                     <Label htmlFor={key} className="cursor-pointer">
                       <div className="flex items-center justify-between">
-                        <div className="font-semibold text-lg">
+                        <div className="text-lg font-semibold">
                           {pairing.title} + {pairing.body}
                         </div>
-                        {selectedPairing === key && (
-                          <Check className="h-5 w-5 text-primary" />
-                        )}
+                        {selectedPairing === key && <Check className="h-5 w-5 text-primary" />}
                       </div>
                     </Label>
                     <div className="space-y-3 pt-2">
                       <div className={pairing.titleClass}>
-                        <div className="text-sm text-muted-foreground mb-1">
+                        <div className="mb-1 text-sm text-muted-foreground">
                           Title Font: {pairing.title}
                         </div>
-                        <div className="text-3xl font-bold">
-                          The Art of Creative Writing
-                        </div>
+                        <div className="text-3xl font-bold">The Art of Creative Writing</div>
                       </div>
                       <div className={pairing.bodyClass}>
-                        <div className="text-sm text-muted-foreground mb-1">
+                        <div className="mb-1 text-sm text-muted-foreground">
                           Body Font: {pairing.body}
                         </div>
                         <div className="text-base leading-relaxed">
-                          In the realm of storytelling, words become the brushstrokes 
-                          that paint vivid worlds. Each sentence carries the weight of 
-                          imagination, transforming blank pages into portals of wonder. 
-                          The writer's craft lies not just in what is said, but in how 
-                          the story breathes life into the minds of readers.
+                          In the realm of storytelling, words become the brushstrokes that paint
+                          vivid worlds. Each sentence carries the weight of imagination,
+                          transforming blank pages into portals of wonder. The writer's craft lies
+                          not just in what is said, but in how the story breathes life into the
+                          minds of readers.
                         </div>
                       </div>
                     </div>
@@ -114,43 +106,45 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-4 text-sm text-muted-foreground">
             <div>
-              <h3 className="font-semibold text-foreground mb-2">Josefin Sans + Lato</h3>
+              <h3 className="mb-2 font-semibold text-foreground">Josefin Sans + Lato</h3>
               <p>
-                A modern, geometric pairing that combines Josefin Sans's elegant, stylized 
-                letterforms with Lato's warm, humanist design. Perfect for contemporary 
-                fiction and creative non-fiction.
+                A modern, geometric pairing that combines Josefin Sans's elegant, stylized
+                letterforms with Lato's warm, humanist design. Perfect for contemporary fiction and
+                creative non-fiction.
               </p>
             </div>
             <div>
-              <h3 className="font-semibold text-foreground mb-2">Playfair Display + Space Grotesk</h3>
+              <h3 className="mb-2 font-semibold text-foreground">
+                Playfair Display + Space Grotesk
+              </h3>
               <p>
-                A sophisticated contrast between Playfair Display's classical, high-contrast 
-                serif and Space Grotesk's proportional, modern sans-serif. Ideal for literary 
-                works, historical fiction, and serious drama.
+                A sophisticated contrast between Playfair Display's classical, high-contrast serif
+                and Space Grotesk's proportional, modern sans-serif. Ideal for literary works,
+                historical fiction, and serious drama.
               </p>
             </div>
             <div>
-              <h3 className="font-semibold text-foreground mb-2">Stardom + Epilogue</h3>
+              <h3 className="mb-2 font-semibold text-foreground">Stardom + Epilogue</h3>
               <p>
-                A contemporary pairing featuring Stardom's bold, expressive headlines with 
-                Epilogue's clean, versatile body text. Great for modern storytelling and 
-                dynamic narratives.
+                A contemporary pairing featuring Stardom's bold, expressive headlines with
+                Epilogue's clean, versatile body text. Great for modern storytelling and dynamic
+                narratives.
               </p>
             </div>
             <div>
-              <h3 className="font-semibold text-foreground mb-2">Stardom + EB Garamond</h3>
+              <h3 className="mb-2 font-semibold text-foreground">Stardom + EB Garamond</h3>
               <p>
-                An elegant combination of Stardom's striking presence with EB Garamond's 
-                classical serif beauty. Perfect for literary fiction, period pieces, and 
-                sophisticated narratives.
+                An elegant combination of Stardom's striking presence with EB Garamond's classical
+                serif beauty. Perfect for literary fiction, period pieces, and sophisticated
+                narratives.
               </p>
             </div>
             <div>
-              <h3 className="font-semibold text-foreground mb-2">Stardom + Melodrama</h3>
+              <h3 className="mb-2 font-semibold text-foreground">Stardom + Melodrama</h3>
               <p>
-                A dramatic pairing that brings together Stardom's commanding titles with 
-                Melodrama's expressive body text. Ideal for scripts, theatrical works, and 
-                emotionally charged stories.
+                A dramatic pairing that brings together Stardom's commanding titles with Melodrama's
+                expressive body text. Ideal for scripts, theatrical works, and emotionally charged
+                stories.
               </p>
             </div>
           </CardContent>
@@ -159,4 +153,3 @@ export default function SettingsPage() {
     </DashboardLayout>
   );
 }
-

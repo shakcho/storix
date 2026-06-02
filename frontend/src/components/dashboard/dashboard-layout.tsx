@@ -1,16 +1,16 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
-import { Sidebar } from './sidebar'
-import { Header } from './header'
-import { cn } from '@/lib/utils'
+import { useState } from 'react';
+import { Sidebar } from './sidebar';
+import { Header } from './header';
+import { cn } from '@/lib/utils';
 
 interface DashboardLayoutProps {
-  children: React.ReactNode
+  children: React.ReactNode;
 }
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   return (
     <div className="min-h-screen bg-background">
@@ -26,8 +26,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         )}
       >
         <Header />
-        <main className="p-8 max-w-[1600px] mx-auto">{children}</main>
+        <main className="mx-auto max-w-[1600px] p-8">{children}</main>
       </div>
     </div>
-  )
+  );
 }

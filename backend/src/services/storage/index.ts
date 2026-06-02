@@ -21,6 +21,4 @@ export function createStorageProvider(config: StorageConfig): StorageProvider {
 }
 
 /** Singleton provider built from the validated environment configuration. */
-export const storageProvider: StorageProvider = createStorageProvider(
-  getFileStorageConfig()
-);
+export const storageProvider: StorageProvider = createStorageProvider(getFileStorageConfig());

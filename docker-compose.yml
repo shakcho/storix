@@ -1,4 +1,4 @@
-version: "3.8"
+version: '3.8'
 
 services:
   # PostgreSQL Database
@@ -10,11 +10,11 @@ services:
       POSTGRES_USER: storix
       POSTGRES_PASSWORD: storix123
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U storix"]
+      test: ['CMD-SHELL', 'pg_isready -U storix']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -24,11 +24,11 @@ services:
     image: redis:7-alpine
     container_name: storix-redis
     ports:
-      - "6379:6379"
+      - '6379:6379'
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -38,8 +38,8 @@ services:
     image: rustfs/rustfs:latest
     container_name: storix-rustfs
     ports:
-      - "9000:9000" # S3 API
-      - "9001:9001" # console (rustfsadmin / rustfsadmin)
+      - '9000:9000' # S3 API
+      - '9001:9001' # console (rustfsadmin / rustfsadmin)
     environment:
       - RUSTFS_VOLUMES=/data
       - RUSTFS_ADDRESS=0.0.0.0:9000
@@ -50,7 +50,7 @@ services:
     volumes:
       - rustfs_data:/data
     healthcheck:
-      test: ["CMD", "sh", "-c", "curl -f http://127.0.0.1:9000/health || exit 1"]
+      test: ['CMD', 'sh', '-c', 'curl -f http://127.0.0.1:9000/health || exit 1']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -77,7 +77,7 @@ services:
       - S3_SECRET_ACCESS_KEY=rustfsadmin
       - S3_FORCE_PATH_STYLE=true
     ports:
-      - "7431:7431"
+      - '7431:7431'
     depends_on:
       postgres:
         condition: service_healthy
@@ -99,7 +99,7 @@ services:
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:7431
     ports:
-      - "7430:7430"
+      - '7430:7430'
     depends_on:
       - backend
     volumes:

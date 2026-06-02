@@ -1,7 +1,7 @@
-'use client'
+'use client';
 
-import { useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -9,42 +9,45 @@ import {
   DialogFooter,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { UploadCloud, FileText, Loader2, AlertTriangle } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { toast } from '@/hooks/use-toast'
-import { useParseImport, useImportProject, useImportChapters } from '@/hooks/use-import'
-import { ParsedChapter } from '@/lib/api'
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { UploadCloud, FileText, Loader2, AlertTriangle } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { toast } from '@/hooks/use-toast';
+import { useParseImport, useImportProject, useImportChapters } from '@/hooks/use-import';
+import { ParsedChapter } from '@/lib/api';
 
-type ImportMode = 'project' | 'chapter' | 'replace'
-type Step = 'select' | 'parsing' | 'preview' | 'importing'
+type ImportMode = 'project' | 'chapter' | 'replace';
+type Step = 'select' | 'parsing' | 'preview' | 'importing';
 
 interface EditableChapter extends ParsedChapter {
-  include: boolean
+  include: boolean;
 }
 
 interface ImportDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  mode: ImportMode
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  mode: ImportMode;
   /** Required in 'chapter' mode — the project to append chapters to. */
-  projectId?: string
+  projectId?: string;
   /** First order value to assign in 'chapter' mode (e.g. existing chapter count + 1). */
-  startOrder?: number
+  startOrder?: number;
   /** 'replace' mode only — replace the current chapter's content with the imported HTML. */
-  onReplace?: (html: string) => Promise<void> | void
+  onReplace?: (html: string) => Promise<void> | void;
   /** Called after a successful import; receives the project id in 'project' mode. */
-  onImported?: (projectId?: string) => void
+  onImported?: (projectId?: string) => void;
 }
 
 function excerpt(html: string, max = 180): string {
-  const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-  return text.length > max ? `${text.slice(0, max)}…` : text
+  const text = html
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
 export function ImportDialog({
@@ -56,118 +59,134 @@ export function ImportDialog({
   onReplace,
   onImported,
 }: ImportDialogProps) {
-  const router = useRouter()
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [step, setStep] = useState<Step>('select')
-  const [dragActive, setDragActive] = useState(false)
-  const [projectTitle, setProjectTitle] = useState('')
-  const [warnings, setWarnings] = useState<string[]>([])
-  const [chapters, setChapters] = useState<EditableChapter[]>([])
+  const [step, setStep] = useState<Step>('select');
+  const [dragActive, setDragActive] = useState(false);
+  const [projectTitle, setProjectTitle] = useState('');
+  const [warnings, setWarnings] = useState<string[]>([]);
+  const [chapters, setChapters] = useState<EditableChapter[]>([]);
 
-  const parseImport = useParseImport()
-  const importProject = useImportProject()
-  const importChapters = useImportChapters(projectId || '')
+  const parseImport = useParseImport();
+  const importProject = useImportProject();
+  const importChapters = useImportChapters(projectId || '');
 
   const reset = () => {
-    setStep('select')
-    setDragActive(false)
-    setProjectTitle('')
-    setWarnings([])
-    setChapters([])
-  }
+    setStep('select');
+    setDragActive(false);
+    setProjectTitle('');
+    setWarnings([]);
+    setChapters([]);
+  };
 
   const handleOpenChange = (next: boolean) => {
-    if (!next && (step === 'parsing' || step === 'importing')) return // don't close mid-flight
-    if (!next) reset()
-    onOpenChange(next)
-  }
+    if (!next && (step === 'parsing' || step === 'importing')) return; // don't close mid-flight
+    if (!next) reset();
+    onOpenChange(next);
+  };
 
   const handleFile = async (file: File) => {
-    setStep('parsing')
+    setStep('parsing');
     try {
       // In 'replace' mode the whole file becomes one chapter's content (no splitting).
-      const result = await parseImport.mutateAsync({ file, split: mode !== 'replace' })
-      setProjectTitle(result.suggestedTitle)
-      setWarnings(result.warnings || [])
-      setChapters(result.chapters.map((c) => ({ ...c, include: true })))
-      setStep('preview')
+      const result = await parseImport.mutateAsync({ file, split: mode !== 'replace' });
+      setProjectTitle(result.suggestedTitle);
+      setWarnings(result.warnings || []);
+      setChapters(result.chapters.map((c) => ({ ...c, include: true })));
+      setStep('preview');
     } catch (error) {
-      setStep('select')
+      setStep('select');
       toast({
         title: 'Could not read file',
         description: error instanceof Error ? error.message : 'Failed to parse the file.',
         variant: 'destructive',
-      })
+      });
     }
-  }
+  };
 
   const onFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) handleFile(file)
-    e.target.value = '' // allow re-selecting the same file
-  }
+    const file = e.target.files?.[0];
+    if (file) handleFile(file);
+    e.target.value = ''; // allow re-selecting the same file
+  };
 
   const onDrop = (e: React.DragEvent) => {
-    e.preventDefault()
-    setDragActive(false)
-    const file = e.dataTransfer.files?.[0]
-    if (file) handleFile(file)
-  }
+    e.preventDefault();
+    setDragActive(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleFile(file);
+  };
 
   const updateChapter = (index: number, patch: Partial<EditableChapter>) => {
-    setChapters((prev) => prev.map((c, i) => (i === index ? { ...c, ...patch } : c)))
-  }
+    setChapters((prev) => prev.map((c, i) => (i === index ? { ...c, ...patch } : c)));
+  };
 
-  const selectedChapters = chapters.filter((c) => c.include && c.title.trim())
-  const importedHtml = chapters[0]?.content ?? ''
+  const selectedChapters = chapters.filter((c) => c.include && c.title.trim());
+  const importedHtml = chapters[0]?.content ?? '';
   const canImport =
     mode === 'replace'
       ? importedHtml.trim().length > 0
-      : selectedChapters.length > 0 && (mode === 'chapter' || projectTitle.trim().length > 0)
+      : selectedChapters.length > 0 && (mode === 'chapter' || projectTitle.trim().length > 0);
 
   const handleImport = async () => {
-    setStep('importing')
+    setStep('importing');
     try {
       if (mode === 'replace') {
-        await onReplace?.(importedHtml)
-        toast({ title: 'Chapter updated', description: 'This chapter was replaced with the imported content.' })
-        handleOpenChange(false)
-        onImported?.()
-        return
+        await onReplace?.(importedHtml);
+        toast({
+          title: 'Chapter updated',
+          description: 'This chapter was replaced with the imported content.',
+        });
+        handleOpenChange(false);
+        onImported?.();
+        return;
       }
       const payload: ParsedChapter[] = selectedChapters.map((c) => ({
         title: c.title.trim(),
         content: c.content,
-      }))
+      }));
       if (mode === 'project') {
-        const project = await importProject.mutateAsync({ title: projectTitle.trim(), chapters: payload })
-        toast({ title: 'Project imported', description: `Created “${project.title}” with ${payload.length} chapter${payload.length === 1 ? '' : 's'}.` })
-        handleOpenChange(false)
-        if (onImported) onImported(project.id)
-        else router.push(`/dashboard/project/${project.id}`)
+        const project = await importProject.mutateAsync({
+          title: projectTitle.trim(),
+          chapters: payload,
+        });
+        toast({
+          title: 'Project imported',
+          description: `Created “${project.title}” with ${payload.length} chapter${payload.length === 1 ? '' : 's'}.`,
+        });
+        handleOpenChange(false);
+        if (onImported) onImported(project.id);
+        else router.push(`/dashboard/project/${project.id}`);
       } else {
-        await importChapters.mutateAsync({ chapters: payload, startOrder })
-        toast({ title: 'Chapters imported', description: `Added ${payload.length} chapter${payload.length === 1 ? '' : 's'}.` })
-        handleOpenChange(false)
-        onImported?.()
+        await importChapters.mutateAsync({ chapters: payload, startOrder });
+        toast({
+          title: 'Chapters imported',
+          description: `Added ${payload.length} chapter${payload.length === 1 ? '' : 's'}.`,
+        });
+        handleOpenChange(false);
+        onImported?.();
       }
     } catch (error) {
-      setStep('preview')
+      setStep('preview');
       toast({
         title: 'Import failed',
         description: error instanceof Error ? error.message : 'Something went wrong.',
         variant: 'destructive',
-      })
+      });
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {mode === 'project' ? 'Import Project' : mode === 'replace' ? 'Import into chapter' : 'Import Chapters'}
+            {mode === 'project'
+              ? 'Import Project'
+              : mode === 'replace'
+                ? 'Import into chapter'
+                : 'Import Chapters'}
           </DialogTitle>
           <DialogDescription>
             Upload a .docx or .pdf file.{' '}
@@ -186,7 +205,10 @@ export function ImportDialog({
               dragActive ? 'border-primary bg-primary/5' : 'border-muted-foreground/25',
               step === 'parsing' && 'pointer-events-none opacity-70'
             )}
-            onDragOver={(e) => { e.preventDefault(); setDragActive(true) }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragActive(true);
+            }}
             onDragLeave={() => setDragActive(false)}
             onDrop={onDrop}
           >
@@ -198,9 +220,7 @@ export function ImportDialog({
             ) : (
               <>
                 <UploadCloud className="h-8 w-8 text-muted-foreground" />
-                <div className="text-sm text-muted-foreground">
-                  Drag &amp; drop a file here, or
-                </div>
+                <div className="text-sm text-muted-foreground">Drag &amp; drop a file here, or</div>
                 <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
                   Choose file
                 </Button>
@@ -235,7 +255,10 @@ export function ImportDialog({
             {mode === 'replace' && (
               <div className="flex gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>Importing will replace this chapter&apos;s current content. This can&apos;t be undone.</span>
+                <span>
+                  Importing will replace this chapter&apos;s current content. This can&apos;t be
+                  undone.
+                </span>
               </div>
             )}
 
@@ -263,7 +286,9 @@ export function ImportDialog({
                   <p className="text-sm font-medium">
                     {chapters.length} chapter{chapters.length === 1 ? '' : 's'} detected
                   </p>
-                  <p className="text-xs text-muted-foreground">{selectedChapters.length} selected</p>
+                  <p className="text-xs text-muted-foreground">
+                    {selectedChapters.length} selected
+                  </p>
                 </div>
 
                 <ScrollArea className="h-[280px] rounded-md border">
@@ -285,7 +310,9 @@ export function ImportDialog({
                           />
                           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                             <FileText className="h-3 w-3 shrink-0" />
-                            <span className="line-clamp-2">{excerpt(chapter.content) || 'No text content'}</span>
+                            <span className="line-clamp-2">
+                              {excerpt(chapter.content) || 'No text content'}
+                            </span>
                           </p>
                         </div>
                       </div>
@@ -299,23 +326,20 @@ export function ImportDialog({
 
         <DialogFooter>
           {(step === 'preview' || step === 'importing') && (
-            <Button
-              variant="outline"
-              onClick={() => reset()}
-              disabled={step === 'importing'}
-            >
+            <Button variant="outline" onClick={() => reset()} disabled={step === 'importing'}>
               Back
             </Button>
           )}
-          <Button
-            onClick={handleImport}
-            disabled={step !== 'preview' || !canImport}
-          >
+          <Button onClick={handleImport} disabled={step !== 'preview' || !canImport}>
             {step === 'importing' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {mode === 'project' ? 'Create project' : mode === 'replace' ? 'Replace content' : 'Import chapters'}
+            {mode === 'project'
+              ? 'Create project'
+              : mode === 'replace'
+                ? 'Replace content'
+                : 'Import chapters'}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -1,38 +1,30 @@
-'use client'
+'use client';
 
-import { UserButton } from '@clerk/nextjs'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import {
-  Search,
-  Bell,
-  Settings,
-  Moon,
-  Sun,
-  Sparkles
-} from 'lucide-react'
-import { useTheme } from 'next-themes'
-import { useState } from 'react'
-import Link from 'next/link'
+import { UserButton } from '@clerk/nextjs';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Search, Bell, Settings, Moon, Sun } from 'lucide-react';
+import { useTheme } from 'next-themes';
+import { useState } from 'react';
+import Link from 'next/link';
 
 export function Header() {
-  const { theme, setTheme } = useTheme()
-  const [searchQuery, setSearchQuery] = useState('')
+  const { theme, setTheme } = useTheme();
+  const [searchQuery, setSearchQuery] = useState('');
 
   return (
-    <header className="bg-card/50 backdrop-blur-xl border-b border-border/50 sticky top-0 z-40">
+    <header className="sticky top-0 z-40 border-b border-border/50 bg-card/50 backdrop-blur-xl">
       <div className="px-8 py-4">
         <div className="flex items-center justify-between gap-6">
           {/* Search */}
-          <div className="flex-1 max-w-xl">
-            <div className="relative group">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
+          <div className="max-w-xl flex-1">
+            <div className="group relative">
+              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
               <Input
                 placeholder="Search your stories, characters, and worlds..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-11 h-11 bg-secondary/50 border-border/50 focus:border-primary transition-colors"
+                className="h-11 border-border/50 bg-secondary/50 pl-11 transition-colors focus:border-primary"
               />
             </div>
           </div>
@@ -68,13 +60,14 @@ export function Header() {
               afterSignOutUrl="/"
               appearance={{
                 elements: {
-                  avatarBox: 'h-9 w-9 ring-2 ring-border hover:ring-primary transition-[box-shadow] duration-150 ease-out-strong'
-                }
+                  avatarBox:
+                    'h-9 w-9 ring-2 ring-border hover:ring-primary transition-[box-shadow] duration-150 ease-out-strong',
+                },
               }}
             />
           </div>
         </div>
       </div>
     </header>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-import type { Appearance } from '@clerk/types'
+import type { Appearance } from '@clerk/types';
 
 /**
  * Global Clerk appearance, mapped onto Storix's design tokens so every Clerk
@@ -58,4 +58,4 @@ export const clerkAppearance: Appearance = {
 
     badge: 'bg-primary/10 text-primary',
   },
-}
+};

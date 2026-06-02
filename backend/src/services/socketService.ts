@@ -21,7 +21,7 @@ export const setupSocketHandlers = (io: Server) => {
   io.use(async (socket: AuthenticatedSocket, next) => {
     try {
       const token = socket.handshake.auth.token;
-      
+
       if (!token) {
         return next(new Error('Authentication error'));
       }
@@ -44,11 +44,11 @@ export const setupSocketHandlers = (io: Server) => {
       socket.storyId = storyId;
       socket.join(`story:${storyId}`);
       logger.info(`User ${socket.userId} joined story ${storyId}`);
-      
+
       // Notify other users in the room
       socket.to(`story:${storyId}`).emit('user-joined', {
         userId: socket.userId,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
     });
 
@@ -57,7 +57,7 @@ export const setupSocketHandlers = (io: Server) => {
       if (socket.storyId) {
         socket.to(`story:${socket.storyId}`).emit('user-left', {
           userId: socket.userId,
-          timestamp: Date.now()
+          timestamp: Date.now(),
         });
         socket.leave(`story:${socket.storyId}`);
         socket.storyId = undefined as any;
@@ -71,7 +71,7 @@ export const setupSocketHandlers = (io: Server) => {
       const enrichedEvent = {
         ...event,
         userId: socket.userId,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       };
 
       // Broadcast to other users in the same story
@@ -85,7 +85,7 @@ export const setupSocketHandlers = (io: Server) => {
       socket.to(`story:${socket.storyId}`).emit('user-cursor', {
         userId: socket.userId,
         position,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
     });
 
@@ -96,58 +96,67 @@ export const setupSocketHandlers = (io: Server) => {
       socket.to(`story:${socket.storyId}`).emit('user-selection', {
         userId: socket.userId,
         selection,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
     });
 
     // Live editing events
-    socket.on('text-change', (change: {
-      type: 'insert' | 'delete' | 'replace';
-      position: number;
-      text?: string;
-      length?: number;
-    }) => {
-      if (!socket.storyId) return;
+    socket.on(
+      'text-change',
+      (change: {
+        type: 'insert' | 'delete' | 'replace';
+        position: number;
+        text?: string;
+        length?: number;
+      }) => {
+        if (!socket.storyId) return;
 
-      socket.to(`story:${socket.storyId}`).emit('text-change', {
-        userId: socket.userId,
-        change,
-        timestamp: Date.now()
-      });
-    });
+        socket.to(`story:${socket.storyId}`).emit('text-change', {
+          userId: socket.userId,
+          change,
+          timestamp: Date.now(),
+        });
+      }
+    );
 
     // Comment events
-    socket.on('comment-added', (comment: {
-      id: string;
-      content: string;
-      position: { start: number; end: number };
-      storyId: string;
-    }) => {
-      if (!socket.storyId) return;
+    socket.on(
+      'comment-added',
+      (comment: {
+        id: string;
+        content: string;
+        position: { start: number; end: number };
+        storyId: string;
+      }) => {
+        if (!socket.storyId) return;
 
-      socket.to(`story:${socket.storyId}`).emit('comment-added', {
-        ...comment,
-        userId: socket.userId,
-        timestamp: Date.now()
-      });
-    });
+        socket.to(`story:${socket.storyId}`).emit('comment-added', {
+          ...comment,
+          userId: socket.userId,
+          timestamp: Date.now(),
+        });
+      }
+    );
 
     // Highlight events
-    socket.on('highlight-added', (highlight: {
-      id: string;
-      content: string;
-      position: { start: number; end: number };
-      color: string;
-      note?: string;
-    }) => {
-      if (!socket.storyId) return;
+    socket.on(
+      'highlight-added',
+      (highlight: {
+        id: string;
+        content: string;
+        position: { start: number; end: number };
+        color: string;
+        note?: string;
+      }) => {
+        if (!socket.storyId) return;
 
-      socket.to(`story:${socket.storyId}`).emit('highlight-added', {
-        ...highlight,
-        userId: socket.userId,
-        timestamp: Date.now()
-      });
-    });
+        socket.to(`story:${socket.storyId}`).emit('highlight-added', {
+          ...highlight,
+          userId: socket.userId,
+          timestamp: Date.now(),
+        });
+      }
+    );
 
     // Typing indicators
     socket.on('typing-start', () => {
@@ -156,7 +165,7 @@ export const setupSocketHandlers = (io: Server) => {
       socket.to(`story:${socket.storyId}`).emit('user-typing', {
         userId: socket.userId,
         isTyping: true,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
     });
 
@@ -166,18 +175,18 @@ export const setupSocketHandlers = (io: Server) => {
       socket.to(`story:${socket.storyId}`).emit('user-typing', {
         userId: socket.userId,
         isTyping: false,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
     });
 
     // Disconnect handling
     socket.on('disconnect', () => {
       logger.info(`User ${socket.userId} disconnected`);
-      
+
       if (socket.storyId) {
         socket.to(`story:${socket.storyId}`).emit('user-left', {
           userId: socket.userId,
-          timestamp: Date.now()
+          timestamp: Date.now(),
         });
       }
     });

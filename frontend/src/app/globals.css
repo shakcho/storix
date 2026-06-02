@@ -59,7 +59,7 @@
     --chart-4: 33 68% 60%;
     --chart-5: 53 72% 64%;
     --radius: 0.75rem;
-    
+
     /* Custom writing-specific colors */
     --writing-glow: 43 74% 66%;
     --writing-accent: 43 70% 60%;
@@ -78,78 +78,98 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  
+
   /* Default application title font */
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-lustria), serif;
     letter-spacing: -0.02em;
   }
-  
+
   /* Smooth scrolling */
   html {
     scroll-behavior: smooth;
   }
-  
+
   /* Selection styling for creative writing feel */
   ::selection {
     background: hsl(var(--primary) / 0.2);
     color: hsl(var(--foreground));
   }
 }
-  
-  /* Font family utilities */
-  .font-josefin {
-    font-family: var(--font-josefin), sans-serif;
-  }
-  
-  .font-lato {
-    font-family: var(--font-lato), sans-serif;
-  }
-  
-  .font-lustria {
-    font-family: var(--font-lustria), serif;
-  }
-  
-  .font-playfair {
-    font-family: var(--font-playfair), serif;
-  }
-  
-  .font-grotesk {
-    font-family: var(--font-grotesk), sans-serif;
-  }
-  
-  .font-epilogue {
-    font-family: var(--font-epilogue), sans-serif;
-  }
-  
-  .font-garamond {
-    font-family: var(--font-garamond), serif;
-  }
-  
-  .font-stardom {
-    font-family: var(--font-stardom), Georgia, serif;
-  }
-  
-  .font-melodrama {
-    font-family: var(--font-melodrama), system-ui, sans-serif;
-  }
+
+/* Font family utilities */
+.font-josefin {
+  font-family: var(--font-josefin), sans-serif;
+}
+
+.font-lato {
+  font-family: var(--font-lato), sans-serif;
+}
+
+.font-lustria {
+  font-family: var(--font-lustria), serif;
+}
+
+.font-playfair {
+  font-family: var(--font-playfair), serif;
+}
+
+.font-grotesk {
+  font-family: var(--font-grotesk), sans-serif;
+}
+
+.font-epilogue {
+  font-family: var(--font-epilogue), sans-serif;
+}
+
+.font-garamond {
+  font-family: var(--font-garamond), serif;
+}
+
+.font-stardom {
+  font-family: var(--font-stardom), Georgia, serif;
+}
+
+.font-melodrama {
+  font-family: var(--font-melodrama), system-ui, sans-serif;
+}
 
 /* Custom animations */
 @keyframes shimmer {
-  0% { background-position: -1000px 0; }
-  100% { background-position: 1000px 0; }
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
 }
 
 .animate-shimmer {
   animation: shimmer 3s infinite linear;
-  background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.03) 50%, transparent 100%);
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    transparent 100%
+  );
   background-size: 1000px 100%;
 }
 
 /* Subtle page/content entrance — short and small, not a sweeping slide. */
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-fade-in {
@@ -190,7 +210,7 @@
 /* Story content uses selected font pairing */
 .story-content .ProseMirror,
 .prose-writer .ProseMirror {
-  @apply outline-none text-foreground;
+  @apply text-foreground outline-none;
   line-height: 2;
   font-size: 18px;
   min-height: 500px;
@@ -218,19 +238,19 @@
 .story-content .ProseMirror h1,
 .story-content h1,
 .prose-writer .ProseMirror h1 {
-  @apply text-4xl font-bold mb-6 mt-12 text-foreground leading-tight tracking-tight;
+  @apply mb-6 mt-12 text-4xl font-bold leading-tight tracking-tight text-foreground;
 }
 
 .story-content .ProseMirror h2,
 .story-content h2,
 .prose-writer .ProseMirror h2 {
-  @apply text-3xl font-semibold mb-5 mt-10 text-foreground leading-tight tracking-tight;
+  @apply mb-5 mt-10 text-3xl font-semibold leading-tight tracking-tight text-foreground;
 }
 
 .story-content .ProseMirror h3,
 .story-content h3,
 .prose-writer .ProseMirror h3 {
-  @apply text-2xl font-medium mb-4 mt-8 text-foreground leading-tight;
+  @apply mb-4 mt-8 text-2xl font-medium leading-tight text-foreground;
 }
 
 /* Clean, modern reading rhythm (Medium-like): comfortable spacing between
@@ -243,8 +263,8 @@
 }
 
 /* Justified prose hyphenates a touch for an even right edge. */
-.story-content .ProseMirror p[style*="text-align: justify"],
-.prose-writer .ProseMirror p[style*="text-align: justify"] {
+.story-content .ProseMirror p[style*='text-align: justify'],
+.prose-writer .ProseMirror p[style*='text-align: justify'] {
   hyphens: auto;
 }
 
@@ -284,12 +304,12 @@
 .story-content .ProseMirror blockquote,
 .story-content blockquote,
 .prose-writer .ProseMirror blockquote {
-  @apply border-l-4 border-primary/50 pl-6 italic my-6 text-muted-foreground;
+  @apply my-6 border-l-4 border-primary/50 pl-6 italic text-muted-foreground;
 }
 
 .story-content .ProseMirror ul,
 .story-content .ProseMirror ol {
-  @apply pl-6 mb-4;
+  @apply mb-4 pl-6;
 }
 
 .story-content .ProseMirror li {
@@ -298,7 +318,7 @@
 
 /* Sticky notes styles */
 .sticky-note {
-  @apply absolute bg-rose-50 border border-rose-200 rounded-lg p-3 shadow-lg;
+  @apply absolute rounded-lg border border-rose-200 bg-rose-50 p-3 shadow-lg;
   min-width: 200px;
   min-height: 150px;
   resize: both;
@@ -306,12 +326,12 @@
 }
 
 .sticky-note.dark {
-  @apply bg-rose-900/30 border-rose-800/40 text-rose-50;
+  @apply border-rose-800/40 bg-rose-900/30 text-rose-50;
 }
 
 /* Collaboration cursors */
 .collaboration-cursor {
-  @apply absolute pointer-events-none;
+  @apply pointer-events-none absolute;
   height: 20px;
   width: 2px;
   background-color: #3b82f6;
@@ -319,8 +339,14 @@
 }
 
 @keyframes blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
 }
 
 /* Highlight styles */
@@ -340,7 +366,7 @@
 
 /* Sidebar styles */
 .sidebar {
-  @apply bg-card border-r border-border;
+  @apply border-r border-border bg-card;
   transition: width 0.3s ease;
 }
 
@@ -354,11 +380,11 @@
 
 /* Toolbar styles */
 .toolbar {
-  @apply bg-card border-b border-border p-2 flex items-center gap-2;
+  @apply flex items-center gap-2 border-b border-border bg-card p-2;
 }
 
 .toolbar-button {
-  @apply p-2 rounded hover:bg-accent transition-colors;
+  @apply rounded p-2 transition-colors hover:bg-accent;
 }
 
 .toolbar-button.active {
@@ -367,13 +393,18 @@
 
 /* Status bar styles */
 .status-bar {
-  @apply bg-muted border-t border-border px-4 py-2 text-sm text-muted-foreground flex items-center justify-between;
+  @apply flex items-center justify-between border-t border-border bg-muted px-4 py-2 text-sm text-muted-foreground;
 }
 
 /* Loading animations */
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 .animate-pulse {
@@ -390,7 +421,7 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  @apply bg-border rounded;
+  @apply rounded bg-border;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {

@@ -26,10 +26,13 @@ export const importController = {
 
       const format = detectFormat(file);
       if (!format) {
-        return res.status(400).json({ error: 'Unsupported file type. Please upload a .docx or .pdf file.' });
+        return res
+          .status(400)
+          .json({ error: 'Unsupported file type. Please upload a .docx or .pdf file.' });
       }
 
-      const fallbackTitle = path.basename(file.originalname, path.extname(file.originalname)).trim() || 'Untitled';
+      const fallbackTitle =
+        path.basename(file.originalname, path.extname(file.originalname)).trim() || 'Untitled';
       // `split=false` (sent as a multipart text field) keeps the document as one chapter.
       const split = req.body?.split !== 'false';
       const result = await parseManuscript(file.buffer, format, fallbackTitle, split);

@@ -6,7 +6,7 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 import swaggerUi from 'swagger-ui-express';
 
-import { env, isDevelopment, isProduction } from './config/env';
+import { env, isDevelopment } from './config/env';
 import { errorHandler } from './middleware/errorHandler';
 import { authMiddleware } from './middleware/auth';
 import { logger } from './utils/logger';
@@ -33,8 +33,8 @@ const server = createServer(app);
 const io = new Server(server, {
   cors: {
     origin: env.FRONTEND_URL,
-    methods: ["GET", "POST"]
-  }
+    methods: ['GET', 'POST'],
+  },
 });
 
 // Security middleware
@@ -45,12 +45,12 @@ const corsOptions = {
   origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
     // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
-    
+
     // In development, allow localhost on any port
     if (isDevelopment && (origin.includes('localhost') || origin.includes('127.0.0.1'))) {
       return callback(null, true);
     }
-    
+
     // Check if origin is allowed
     const allowedOrigins = [env.FRONTEND_URL];
     if (allowedOrigins.includes(origin)) {
@@ -62,7 +62,7 @@ const corsOptions = {
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
-  optionsSuccessStatus: 200
+  optionsSuccessStatus: 200,
 };
 
 app.use(cors(corsOptions));
@@ -71,7 +71,7 @@ app.use(cors(corsOptions));
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // limit each IP to 100 requests per windowMs
-  message: 'Too many requests from this IP, please try again later.'
+  message: 'Too many requests from this IP, please try again later.',
 });
 app.use('/api/', limiter);
 
@@ -80,17 +80,21 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Swagger documentation
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
-  customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: 'Storix API Documentation',
-  swaggerOptions: {
-    persistAuthorization: true,
-    displayRequestDuration: true,
-    filter: true,
-    showExtensions: true,
-    showCommonExtensions: true
-  }
-}));
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    customCss: '.swagger-ui .topbar { display: none }',
+    customSiteTitle: 'Storix API Documentation',
+    swaggerOptions: {
+      persistAuthorization: true,
+      displayRequestDuration: true,
+      filter: true,
+      showExtensions: true,
+      showCommonExtensions: true,
+    },
+  })
+);
 
 // Health check
 app.get('/health', (req, res) => {
@@ -99,10 +103,10 @@ app.get('/health', (req, res) => {
 
 // Test endpoint for CORS
 app.get('/api/test', (req, res) => {
-  res.status(200).json({ 
-    message: 'CORS is working!', 
+  res.status(200).json({
+    message: 'CORS is working!',
     timestamp: new Date().toISOString(),
-    origin: req.headers.origin 
+    origin: req.headers.origin,
   });
 });
 
@@ -140,9 +144,7 @@ server.listen(env.PORT, () => {
   logger.info(`📁 File Storage: ${env.FILE_STORAGE_TYPE}`);
 
   // Initialize the storage backend (ensures the bucket exists).
-  storageProvider
-    .init()
-    .catch((error) => logger.error('Storage initialization failed:', error));
+  storageProvider.init().catch((error) => logger.error('Storage initialization failed:', error));
 
   if (isDevelopment) {
     logger.info(`🔧 Development mode enabled`);

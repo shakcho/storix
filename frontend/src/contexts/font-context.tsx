@@ -2,11 +2,11 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-export type FontPairing = 
-  | 'josefin-lato' 
-  | 'playfair-grotesk' 
-  | 'stardom-epilogue' 
-  | 'stardom-garamond' 
+export type FontPairing =
+  | 'josefin-lato'
+  | 'playfair-grotesk'
+  | 'stardom-epilogue'
+  | 'stardom-garamond'
   | 'stardom-melodrama';
 
 interface FontContextType {
@@ -93,4 +93,3 @@ export function useFont() {
   }
   return context;
 }
-

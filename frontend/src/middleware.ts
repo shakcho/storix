@@ -1,4 +1,4 @@
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
+import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 
 const isProtectedRoute = createRouteMatcher([
   '/dashboard(.*)',
@@ -7,7 +7,7 @@ const isProtectedRoute = createRouteMatcher([
   '/api/collaboration(.*)',
   '/api/files(.*)',
   '/api/users(.*)',
-])
+]);
 
 const isPublicRoute = createRouteMatcher([
   '/',
@@ -15,14 +15,14 @@ const isPublicRoute = createRouteMatcher([
   '/sign-up(.*)',
   '/api/health',
   '/api/webhooks(.*)',
-])
+]);
 
 export default clerkMiddleware((auth, req) => {
   if (isProtectedRoute(req)) {
-    auth().protect()
+    auth().protect();
   }
-})
+});
 
 export const config = {
   matcher: ['/((?!.*\\..*|_next).*)', '/', '/(api|trpc)(.*)'],
-}
+};

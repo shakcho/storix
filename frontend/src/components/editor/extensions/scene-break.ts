@@ -1,5 +1,5 @@
-import HorizontalRule from '@tiptap/extension-horizontal-rule'
-import { mergeAttributes } from '@tiptap/core'
+import HorizontalRule from '@tiptap/extension-horizontal-rule';
+import { mergeAttributes } from '@tiptap/core';
 
 /**
  * Scene / section break, rendered as three centered dots.
@@ -23,10 +23,10 @@ export const SceneBreak = HorizontalRule.extend({
         contenteditable: 'false',
       }),
       ['span', { class: 'scene-break-dots' }, '• • •'],
-    ]
+    ];
   },
 
   parseHTML() {
-    return [{ tag: 'hr' }, { tag: 'div[data-scene-break]' }]
+    return [{ tag: 'hr' }, { tag: 'div[data-scene-break]' }];
   },
-})
+});

@@ -1,7 +1,10 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(
+    public status: number,
+    message: string
+  ) {
     super(message);
     this.name = 'ApiError';
   }
@@ -20,7 +23,7 @@ async function apiRequest<T>(
     const response = await fetch(url, {
       headers: {
         ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-        ...(token && { 'Authorization': `Bearer ${token}` }),
+        ...(token && { Authorization: `Bearer ${token}` }),
         ...fetchOptions.headers,
       },
       credentials: 'include',
@@ -75,10 +78,14 @@ export const projectApi = {
       body: JSON.stringify({ content }),
       token,
     }),
-  
+
   // Chapter management
   getChapters: (id: string, token?: string) => apiRequest(`/projects/${id}/chapters`, { token }),
-  createChapter: (id: string, data: { title: string; subtitle?: string | null; content?: string; order?: number }, token?: string) =>
+  createChapter: (
+    id: string,
+    data: { title: string; subtitle?: string | null; content?: string; order?: number },
+    token?: string
+  ) =>
     apiRequest(`/projects/${id}/chapters`, {
       method: 'POST',
       body: JSON.stringify(data),
@@ -175,7 +182,11 @@ export interface ImportParseResult {
 
 export const importApi = {
   // split=false keeps the whole document as a single chapter (for "import into this chapter").
-  parse: (file: File, token?: string, options?: { split?: boolean }): Promise<ImportParseResult> => {
+  parse: (
+    file: File,
+    token?: string,
+    options?: { split?: boolean }
+  ): Promise<ImportParseResult> => {
     const formData = new FormData();
     formData.append('file', file);
     if (options?.split === false) formData.append('split', 'false');

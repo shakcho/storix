@@ -63,9 +63,7 @@ export class S3StorageProvider implements StorageProvider {
   }
 
   async get(key: string): Promise<{ body: Buffer; contentType?: string }> {
-    const res = await this.client.send(
-      new GetObjectCommand({ Bucket: this.bucket, Key: key })
-    );
+    const res = await this.client.send(new GetObjectCommand({ Bucket: this.bucket, Key: key }));
     const stream = res.Body as Readable;
     const chunks: Buffer[] = [];
     for await (const chunk of stream) {
@@ -75,9 +73,7 @@ export class S3StorageProvider implements StorageProvider {
   }
 
   async delete(key: string): Promise<void> {
-    await this.client.send(
-      new DeleteObjectCommand({ Bucket: this.bucket, Key: key })
-    );
+    await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
   }
 
   publicUrl(key: string): string {
@@ -93,11 +89,9 @@ export class S3StorageProvider implements StorageProvider {
   }
 
   async getSignedUrl(key: string, expiresIn: number): Promise<string> {
-    return getSignedUrl(
-      this.client,
-      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
-      { expiresIn }
-    );
+    return getSignedUrl(this.client, new GetObjectCommand({ Bucket: this.bucket, Key: key }), {
+      expiresIn,
+    });
   }
 
   async stat(): Promise<{ totalFiles: number; totalSize: number }> {

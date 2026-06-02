@@ -11,7 +11,7 @@ const prisma = new PrismaClient();
 export async function getOrCreateUser(clerkId: string, userData?: any): Promise<string> {
   try {
     let user = await prisma.user.findUnique({
-      where: { clerkId }
+      where: { clerkId },
     });
 
     if (!user) {
@@ -22,8 +22,8 @@ export async function getOrCreateUser(clerkId: string, userData?: any): Promise<
           username: userData?.username || `user-${clerkId}`,
           firstName: userData?.firstName,
           lastName: userData?.lastName,
-          imageUrl: userData?.imageUrl
-        }
+          imageUrl: userData?.imageUrl,
+        },
       });
       logger.info(`Created new user for Clerk ID: ${clerkId}`);
     }

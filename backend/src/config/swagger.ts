@@ -7,25 +7,26 @@ const options: swaggerJsdoc.Options = {
     info: {
       title: 'Storix API',
       version: '1.0.0',
-      description: 'A comprehensive writing platform API for collaborative story creation, AI assistance, and project management.',
+      description:
+        'A comprehensive writing platform API for collaborative story creation, AI assistance, and project management.',
       contact: {
         name: 'Storix Team',
-        email: 'support@storix.com'
+        email: 'support@storix.com',
       },
       license: {
         name: 'MIT',
-        url: 'https://opensource.org/licenses/MIT'
-      }
+        url: 'https://opensource.org/licenses/MIT',
+      },
     },
     servers: [
       {
         url: `http://localhost:${env.PORT}`,
-        description: 'Development server'
+        description: 'Development server',
       },
       {
         url: 'https://api.storix.com',
-        description: 'Production server'
-      }
+        description: 'Production server',
+      },
     ],
     components: {
       securitySchemes: {
@@ -33,8 +34,8 @@ const options: swaggerJsdoc.Options = {
           type: 'http',
           scheme: 'bearer',
           bearerFormat: 'JWT',
-          description: 'Enter your Clerk JWT token'
-        }
+          description: 'Enter your Clerk JWT token',
+        },
       },
       schemas: {
         Error: {
@@ -42,440 +43,437 @@ const options: swaggerJsdoc.Options = {
           properties: {
             error: {
               type: 'string',
-              description: 'Error message'
-            }
-          }
+              description: 'Error message',
+            },
+          },
         },
         User: {
           type: 'object',
           properties: {
             id: {
               type: 'string',
-              description: 'User ID'
+              description: 'User ID',
             },
             clerkId: {
               type: 'string',
-              description: 'Clerk user ID'
+              description: 'Clerk user ID',
             },
             email: {
               type: 'string',
               format: 'email',
-              description: 'User email'
+              description: 'User email',
             },
             username: {
               type: 'string',
-              description: 'Username'
+              description: 'Username',
             },
             firstName: {
               type: 'string',
-              description: 'First name'
+              description: 'First name',
             },
             lastName: {
               type: 'string',
-              description: 'Last name'
+              description: 'Last name',
             },
             imageUrl: {
               type: 'string',
               format: 'uri',
-              description: 'Profile image URL'
+              description: 'Profile image URL',
             },
             subscriptionTier: {
               type: 'string',
               enum: ['free', 'pro', 'enterprise'],
-              description: 'Subscription tier'
+              description: 'Subscription tier',
             },
             createdAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Account creation date'
+              description: 'Account creation date',
             },
             updatedAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Last update date'
-            }
-          }
+              description: 'Last update date',
+            },
+          },
         },
         Project: {
           type: 'object',
           properties: {
             id: {
               type: 'string',
-              description: 'Project ID'
+              description: 'Project ID',
             },
             title: {
               type: 'string',
-              description: 'Project title'
+              description: 'Project title',
             },
             description: {
               type: 'string',
-              description: 'Project description'
+              description: 'Project description',
             },
             genre: {
               type: 'string',
-              description: 'Project genre'
+              description: 'Project genre',
             },
             status: {
               type: 'string',
               enum: ['draft', 'published', 'archived'],
-              description: 'Project status'
+              description: 'Project status',
             },
             isPublic: {
               type: 'boolean',
-              description: 'Whether project is public'
+              description: 'Whether project is public',
             },
             content: {
               type: 'string',
-              description: 'Project content'
+              description: 'Project content',
             },
             wordCount: {
               type: 'integer',
-              description: 'Total word count'
+              description: 'Total word count',
             },
             characterCount: {
               type: 'integer',
-              description: 'Total character count'
+              description: 'Total character count',
             },
             authorId: {
               type: 'string',
-              description: 'Author user ID'
+              description: 'Author user ID',
             },
             createdAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Creation date'
+              description: 'Creation date',
             },
             updatedAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Last update date'
+              description: 'Last update date',
             },
             author: {
-              $ref: '#/components/schemas/User'
+              $ref: '#/components/schemas/User',
             },
             chapters: {
               type: 'array',
               items: {
-                $ref: '#/components/schemas/Chapter'
-              }
+                $ref: '#/components/schemas/Chapter',
+              },
             },
             collaborators: {
               type: 'array',
               items: {
-                $ref: '#/components/schemas/ProjectCollaborator'
-              }
-            }
-          }
+                $ref: '#/components/schemas/ProjectCollaborator',
+              },
+            },
+          },
         },
         Chapter: {
           type: 'object',
           properties: {
             id: {
               type: 'string',
-              description: 'Chapter ID'
+              description: 'Chapter ID',
             },
             title: {
               type: 'string',
-              description: 'Chapter title'
+              description: 'Chapter title',
             },
             content: {
               type: 'string',
-              description: 'Chapter content'
+              description: 'Chapter content',
             },
             order: {
               type: 'integer',
-              description: 'Chapter order'
+              description: 'Chapter order',
             },
             wordCount: {
               type: 'integer',
-              description: 'Chapter word count'
+              description: 'Chapter word count',
             },
             characterCount: {
               type: 'integer',
-              description: 'Chapter character count'
+              description: 'Chapter character count',
             },
             projectId: {
               type: 'string',
-              description: 'Parent project ID'
+              description: 'Parent project ID',
             },
             createdAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Creation date'
+              description: 'Creation date',
             },
             updatedAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Last update date'
-            }
-          }
+              description: 'Last update date',
+            },
+          },
         },
         ProjectCollaborator: {
           type: 'object',
           properties: {
             id: {
               type: 'string',
-              description: 'Collaborator ID'
+              description: 'Collaborator ID',
             },
             role: {
               type: 'string',
               enum: ['viewer', 'editor', 'co-author'],
-              description: 'Collaborator role'
+              description: 'Collaborator role',
             },
             permissions: {
               type: 'object',
-              description: 'Specific permissions'
+              description: 'Specific permissions',
             },
             userId: {
               type: 'string',
-              description: 'User ID'
+              description: 'User ID',
             },
             projectId: {
               type: 'string',
-              description: 'Project ID'
+              description: 'Project ID',
             },
             createdAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Creation date'
+              description: 'Creation date',
             },
             updatedAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Last update date'
+              description: 'Last update date',
             },
             user: {
-              $ref: '#/components/schemas/User'
-            }
-          }
+              $ref: '#/components/schemas/User',
+            },
+          },
         },
         Chat: {
           type: 'object',
           properties: {
             id: {
               type: 'string',
-              description: 'Chat ID'
+              description: 'Chat ID',
             },
             title: {
               type: 'string',
-              description: 'Chat title'
+              description: 'Chat title',
             },
             projectId: {
               type: 'string',
-              description: 'Project ID'
+              description: 'Project ID',
             },
             userId: {
               type: 'string',
-              description: 'User ID'
+              description: 'User ID',
             },
             createdAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Creation date'
+              description: 'Creation date',
             },
             updatedAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Last update date'
+              description: 'Last update date',
             },
             messages: {
               type: 'array',
               items: {
-                $ref: '#/components/schemas/ChatMessage'
-              }
-            }
-          }
+                $ref: '#/components/schemas/ChatMessage',
+              },
+            },
+          },
         },
         ChatMessage: {
           type: 'object',
           properties: {
             id: {
               type: 'string',
-              description: 'Message ID'
+              description: 'Message ID',
             },
             role: {
               type: 'string',
               enum: ['user', 'assistant'],
-              description: 'Message role'
+              description: 'Message role',
             },
             content: {
               type: 'string',
-              description: 'Message content'
+              description: 'Message content',
             },
             chatId: {
               type: 'string',
-              description: 'Chat ID'
+              description: 'Chat ID',
             },
             createdAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Creation date'
-            }
-          }
+              description: 'Creation date',
+            },
+          },
         },
         File: {
           type: 'object',
           properties: {
             id: {
               type: 'string',
-              description: 'File ID'
+              description: 'File ID',
             },
             filename: {
               type: 'string',
-              description: 'File name'
+              description: 'File name',
             },
             originalName: {
               type: 'string',
-              description: 'Original file name'
+              description: 'Original file name',
             },
             mimeType: {
               type: 'string',
-              description: 'MIME type'
+              description: 'MIME type',
             },
             size: {
               type: 'integer',
-              description: 'File size in bytes'
+              description: 'File size in bytes',
             },
             path: {
               type: 'string',
-              description: 'File path'
+              description: 'File path',
             },
             url: {
               type: 'string',
               format: 'uri',
-              description: 'File URL'
+              description: 'File URL',
             },
             userId: {
               type: 'string',
-              description: 'User ID'
+              description: 'User ID',
             },
             projectId: {
               type: 'string',
-              description: 'Project ID'
+              description: 'Project ID',
             },
             createdAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Creation date'
-            }
-          }
+              description: 'Creation date',
+            },
+          },
         },
         ResearchFile: {
           type: 'object',
           properties: {
             id: {
               type: 'string',
-              description: 'Research file ID'
+              description: 'Research file ID',
             },
             title: {
               type: 'string',
-              description: 'Research title'
+              description: 'Research title',
             },
             description: {
               type: 'string',
-              description: 'Research description'
+              description: 'Research description',
             },
             fileType: {
               type: 'string',
               enum: ['image', 'audio', 'video', 'text', 'link', 'document'],
-              description: 'File type'
+              description: 'File type',
             },
             content: {
               type: 'string',
-              description: 'Text content or link'
+              description: 'Text content or link',
             },
             fileUrl: {
               type: 'string',
               format: 'uri',
-              description: 'File URL'
+              description: 'File URL',
             },
             metadata: {
               type: 'object',
-              description: 'Additional metadata'
+              description: 'Additional metadata',
             },
             tags: {
               type: 'array',
               items: {
-                type: 'string'
+                type: 'string',
               },
-              description: 'Research tags'
+              description: 'Research tags',
             },
             userId: {
               type: 'string',
-              description: 'User ID'
+              description: 'User ID',
             },
             projectId: {
               type: 'string',
-              description: 'Project ID'
+              description: 'Project ID',
             },
             createdAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Creation date'
+              description: 'Creation date',
             },
             updatedAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Last update date'
-            }
-          }
+              description: 'Last update date',
+            },
+          },
         },
         AIModel: {
           type: 'object',
           properties: {
             id: {
               type: 'string',
-              description: 'AI model ID'
+              description: 'AI model ID',
             },
             name: {
               type: 'string',
-              description: 'Model name'
+              description: 'Model name',
             },
             provider: {
               type: 'string',
               enum: ['openai', 'anthropic', 'google', 'local'],
-              description: 'Model provider'
+              description: 'Model provider',
             },
             modelId: {
               type: 'string',
-              description: 'Model identifier'
+              description: 'Model identifier',
             },
             isDefault: {
               type: 'boolean',
-              description: 'Whether this is the default model'
+              description: 'Whether this is the default model',
             },
             isActive: {
               type: 'boolean',
-              description: 'Whether the model is active'
+              description: 'Whether the model is active',
             },
             userId: {
               type: 'string',
-              description: 'User ID'
+              description: 'User ID',
             },
             createdAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Creation date'
+              description: 'Creation date',
             },
             updatedAt: {
               type: 'string',
               format: 'date-time',
-              description: 'Last update date'
-            }
-          }
-        }
-      }
+              description: 'Last update date',
+            },
+          },
+        },
+      },
     },
     security: [
       {
-        bearerAuth: []
-      }
-    ]
+        bearerAuth: [],
+      },
+    ],
   },
-  apis: [
-    './src/routes/*.ts',
-    './src/controllers/*.ts'
-  ]
+  apis: ['./src/routes/*.ts', './src/controllers/*.ts'],
 };
 
 export const swaggerSpec = swaggerJsdoc(options);

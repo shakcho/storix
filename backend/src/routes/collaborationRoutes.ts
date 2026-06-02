@@ -15,7 +15,10 @@ router.put('/:storyId/permissions', collaborationController.updatePermissions);
 // Shared resources
 router.get('/:storyId/shared-resources', collaborationController.getSharedResources);
 router.post('/:storyId/shared-resources', collaborationController.addSharedResource);
-router.delete('/:storyId/shared-resources/:resourceId', collaborationController.removeSharedResource);
+router.delete(
+  '/:storyId/shared-resources/:resourceId',
+  collaborationController.removeSharedResource
+);
 
 // Collaboration history
 router.get('/:storyId/history', collaborationController.getCollaborationHistory);

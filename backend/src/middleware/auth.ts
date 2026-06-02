@@ -15,21 +15,19 @@ export const authMiddleware = async (
 ): Promise<void> => {
   try {
     const token = req.headers.authorization?.replace('Bearer ', '');
-    
+
     if (!token) {
       res.status(401).json({ error: 'No token provided' });
       return;
     }
 
-
-
     // Verify token with Clerk
     const clerkConfig = getClerkConfig();
 
     const payload = await verifyToken(token, {
-      secretKey: clerkConfig.secretKey
+      secretKey: clerkConfig.secretKey,
     });
-    
+
     if (!payload) {
       res.status(401).json({ error: 'Invalid token' });
       return;
@@ -37,7 +35,7 @@ export const authMiddleware = async (
 
     req.userId = payload.sub;
     req.user = payload;
-    
+
     next();
   } catch (error) {
     logger.error('Auth middleware error:', error);

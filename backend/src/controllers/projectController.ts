@@ -21,12 +21,9 @@ export class ProjectController {
       const userId = await getOrCreateUser(clerkId, req.user);
 
       const skip = (Number(page) - 1) * Number(limit);
-      
+
       const where: any = {
-        OR: [
-          { authorId: userId },
-          { collaborators: { some: { userId } } }
-        ]
+        OR: [{ authorId: userId }, { collaborators: { some: { userId } } }],
       };
 
       if (status) where.status = status;
@@ -37,17 +34,17 @@ export class ProjectController {
           where,
           include: {
             author: {
-              select: { id: true, username: true, firstName: true, lastName: true }
+              select: { id: true, username: true, firstName: true, lastName: true },
             },
             _count: {
-              select: { chapters: true, collaborators: true }
-            }
+              select: { chapters: true, collaborators: true },
+            },
           },
           orderBy: { updatedAt: 'desc' },
           skip,
-          take: Number(limit)
+          take: Number(limit),
         }),
-        prisma.project.count({ where })
+        prisma.project.count({ where }),
       ]);
 
       res.json({
@@ -56,8 +53,8 @@ export class ProjectController {
           page: Number(page),
           limit: Number(limit),
           total,
-          pages: Math.ceil(total / Number(limit))
-        }
+          pages: Math.ceil(total / Number(limit)),
+        },
       });
     } catch (error) {
       logger.error('Error fetching projects:', error);
@@ -83,13 +80,13 @@ export class ProjectController {
           title: title.trim(),
           description: description?.trim(),
           genre,
-          authorId: userId
+          authorId: userId,
         },
         include: {
           author: {
-            select: { id: true, username: true, firstName: true, lastName: true }
-          }
-        }
+            select: { id: true, username: true, firstName: true, lastName: true },
+          },
+        },
       });
 
       res.status(201).json(project);
@@ -119,26 +116,23 @@ export class ProjectController {
       const project = await prisma.project.findFirst({
         where: {
           id,
-          OR: [
-            { authorId: userId },
-            { collaborators: { some: { userId } } }
-          ]
+          OR: [{ authorId: userId }, { collaborators: { some: { userId } } }],
         },
         include: {
           author: {
-            select: { id: true, username: true, firstName: true, lastName: true }
+            select: { id: true, username: true, firstName: true, lastName: true },
           },
           chapters: {
-            orderBy: { order: 'asc' }
+            orderBy: { order: 'asc' },
           },
           collaborators: {
             include: {
               user: {
-                select: { id: true, username: true, firstName: true, lastName: true }
-              }
-            }
-          }
-        }
+                select: { id: true, username: true, firstName: true, lastName: true },
+              },
+            },
+          },
+        },
       });
 
       if (!project) {
@@ -176,9 +170,9 @@ export class ProjectController {
           id,
           OR: [
             { authorId: userId },
-            { collaborators: { some: { userId, role: { in: ['editor', 'co-author'] } } } }
-          ]
-        }
+            { collaborators: { some: { userId, role: { in: ['editor', 'co-author'] } } } },
+          ],
+        },
       });
 
       if (!project) {
@@ -193,13 +187,13 @@ export class ProjectController {
           ...(updates.genre !== undefined && { genre: updates.genre }),
           ...(updates.status !== undefined && { status: updates.status }),
           ...(updates.isPublic !== undefined && { isPublic: updates.isPublic }),
-          updatedAt: new Date()
+          updatedAt: new Date(),
         },
         include: {
           author: {
-            select: { id: true, username: true, firstName: true, lastName: true }
-          }
-        }
+            select: { id: true, username: true, firstName: true, lastName: true },
+          },
+        },
       });
 
       res.json(updatedProject);
@@ -230,8 +224,8 @@ export class ProjectController {
       const project = await prisma.project.findFirst({
         where: {
           id,
-          authorId: userId
-        }
+          authorId: userId,
+        },
       });
 
       if (!project) {
@@ -239,7 +233,7 @@ export class ProjectController {
       }
 
       await prisma.project.delete({
-        where: { id }
+        where: { id },
       });
 
       res.status(204).send();
@@ -269,12 +263,9 @@ export class ProjectController {
       const project = await prisma.project.findFirst({
         where: {
           id,
-          OR: [
-            { authorId: userId },
-            { collaborators: { some: { userId } } }
-          ]
+          OR: [{ authorId: userId }, { collaborators: { some: { userId } } }],
         },
-        select: { content: true }
+        select: { content: true },
       });
 
       if (!project) {
@@ -312,9 +303,9 @@ export class ProjectController {
           id,
           OR: [
             { authorId: userId },
-            { collaborators: { some: { userId, role: { in: ['editor', 'co-author'] } } } }
-          ]
-        }
+            { collaborators: { some: { userId, role: { in: ['editor', 'co-author'] } } } },
+          ],
+        },
       });
 
       if (!project) {
@@ -322,7 +313,12 @@ export class ProjectController {
       }
 
       // Calculate word and character counts
-      const wordCount = content ? content.replace(/<[^>]*>/g, '').split(/\s+/).filter((word: string) => word.length > 0).length : 0;
+      const wordCount = content
+        ? content
+            .replace(/<[^>]*>/g, '')
+            .split(/\s+/)
+            .filter((word: string) => word.length > 0).length
+        : 0;
       const characterCount = content ? content.replace(/<[^>]*>/g, '').length : 0;
 
       await prisma.project.update({
@@ -331,8 +327,8 @@ export class ProjectController {
           content,
           wordCount,
           characterCount,
-          updatedAt: new Date()
-        }
+          updatedAt: new Date(),
+        },
       });
 
       // Create version for content changes
@@ -344,8 +340,8 @@ export class ProjectController {
           characterCount,
           changes: 'Content updated',
           userId,
-          projectId: id
-        }
+          projectId: id,
+        },
       });
 
       res.json({ success: true });
@@ -375,11 +371,8 @@ export class ProjectController {
       const project = await prisma.project.findFirst({
         where: {
           id,
-          OR: [
-            { authorId: userId },
-            { collaborators: { some: { userId } } }
-          ]
-        }
+          OR: [{ authorId: userId }, { collaborators: { some: { userId } } }],
+        },
       });
 
       if (!project) {
@@ -388,7 +381,7 @@ export class ProjectController {
 
       const chapters = await prisma.chapter.findMany({
         where: { projectId: id },
-        orderBy: { order: 'asc' }
+        orderBy: { order: 'asc' },
       });
 
       res.json(chapters);
@@ -424,9 +417,9 @@ export class ProjectController {
           id,
           OR: [
             { authorId: userId },
-            { collaborators: { some: { userId, role: { in: ['editor', 'co-author'] } } } }
-          ]
-        }
+            { collaborators: { some: { userId, role: { in: ['editor', 'co-author'] } } } },
+          ],
+        },
       });
 
       if (!project) {
@@ -438,12 +431,17 @@ export class ProjectController {
       if (!chapterOrder) {
         const lastChapter = await prisma.chapter.findFirst({
           where: { projectId: id },
-          orderBy: { order: 'desc' }
+          orderBy: { order: 'desc' },
         });
         chapterOrder = lastChapter ? lastChapter.order + 1 : 1;
       }
 
-      const wordCount = content ? content.replace(/<[^>]*>/g, '').split(/\s+/).filter((word: string) => word.length > 0).length : 0;
+      const wordCount = content
+        ? content
+            .replace(/<[^>]*>/g, '')
+            .split(/\s+/)
+            .filter((word: string) => word.length > 0).length
+        : 0;
       const characterCount = content ? content.replace(/<[^>]*>/g, '').length : 0;
 
       const chapter = await prisma.chapter.create({
@@ -454,8 +452,8 @@ export class ProjectController {
           order: chapterOrder,
           wordCount,
           characterCount,
-          projectId: id
-        }
+          projectId: id,
+        },
       });
 
       res.status(201).json(chapter);
@@ -485,11 +483,8 @@ export class ProjectController {
       const project = await prisma.project.findFirst({
         where: {
           id,
-          OR: [
-            { authorId: userId },
-            { collaborators: { some: { userId } } }
-          ]
-        }
+          OR: [{ authorId: userId }, { collaborators: { some: { userId } } }],
+        },
       });
 
       if (!project) {
@@ -499,8 +494,8 @@ export class ProjectController {
       const chapter = await prisma.chapter.findFirst({
         where: {
           id: chapterId,
-          projectId: id
-        }
+          projectId: id,
+        },
       });
 
       if (!chapter) {
@@ -537,9 +532,9 @@ export class ProjectController {
           id,
           OR: [
             { authorId: userId },
-            { collaborators: { some: { userId, role: { in: ['editor', 'co-author'] } } } }
-          ]
-        }
+            { collaborators: { some: { userId, role: { in: ['editor', 'co-author'] } } } },
+          ],
+        },
       });
 
       if (!project) {
@@ -549,8 +544,8 @@ export class ProjectController {
       const chapter = await prisma.chapter.findFirst({
         where: {
           id: chapterId,
-          projectId: id
-        }
+          projectId: id,
+        },
       });
 
       if (!chapter) {
@@ -560,9 +555,14 @@ export class ProjectController {
       // Calculate word and character counts if content is being updated
       let wordCount = chapter.wordCount;
       let characterCount = chapter.characterCount;
-      
+
       if (updates.content !== undefined) {
-        wordCount = updates.content ? updates.content.replace(/<[^>]*>/g, '').split(/\s+/).filter((word: string) => word.length > 0).length : 0;
+        wordCount = updates.content
+          ? updates.content
+              .replace(/<[^>]*>/g, '')
+              .split(/\s+/)
+              .filter((word: string) => word.length > 0).length
+          : 0;
         characterCount = updates.content ? updates.content.replace(/<[^>]*>/g, '').length : 0;
       }
 
@@ -575,8 +575,8 @@ export class ProjectController {
           ...(updates.order !== undefined && { order: updates.order }),
           wordCount,
           characterCount,
-          updatedAt: new Date()
-        }
+          updatedAt: new Date(),
+        },
       });
 
       // Create version for chapter changes
@@ -589,8 +589,8 @@ export class ProjectController {
           changes: 'Chapter content updated',
           userId,
           projectId: id,
-          chapterId: chapterId
-        }
+          chapterId: chapterId,
+        },
       });
 
       res.json(updatedChapter);
@@ -622,9 +622,9 @@ export class ProjectController {
           id,
           OR: [
             { authorId: userId },
-            { collaborators: { some: { userId, role: { in: ['editor', 'co-author'] } } } }
-          ]
-        }
+            { collaborators: { some: { userId, role: { in: ['editor', 'co-author'] } } } },
+          ],
+        },
       });
 
       if (!project) {
@@ -634,8 +634,8 @@ export class ProjectController {
       const chapter = await prisma.chapter.findFirst({
         where: {
           id: chapterId,
-          projectId: id
-        }
+          projectId: id,
+        },
       });
 
       if (!chapter) {
@@ -643,7 +643,7 @@ export class ProjectController {
       }
 
       await prisma.chapter.delete({
-        where: { id: chapterId }
+        where: { id: chapterId },
       });
 
       res.status(204).send();
@@ -657,10 +657,10 @@ export class ProjectController {
   static async getCollaborators(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      
+
       // TODO: Implement collaborator retrieval
       const collaborators: any[] = [];
-      
+
       res.json(collaborators);
     } catch (error) {
       next(error);
@@ -673,7 +673,7 @@ export class ProjectController {
       const { email, role, permissions } = req.body;
 
       // TODO: Implement collaborator addition
-      
+
       res.status(201).json({ message: 'Collaborator added successfully' });
     } catch (error) {
       next(error);
@@ -686,7 +686,7 @@ export class ProjectController {
       const updates = req.body;
 
       // TODO: Implement collaborator update
-      
+
       res.json({ message: 'Collaborator updated successfully' });
     } catch (error) {
       next(error);
@@ -698,7 +698,7 @@ export class ProjectController {
       const { id, userId } = req.params;
 
       // TODO: Implement collaborator removal
-      
+
       res.status(204).send();
     } catch (error) {
       next(error);
@@ -709,10 +709,10 @@ export class ProjectController {
   static async getVersions(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      
+
       // TODO: Implement version retrieval
       const versions: any[] = [];
-      
+
       res.json(versions);
     } catch (error) {
       next(error);
@@ -725,7 +725,7 @@ export class ProjectController {
       const { title, changes } = req.body;
 
       // TODO: Implement version creation
-      
+
       res.status(201).json({ message: 'Version created successfully' });
     } catch (error) {
       next(error);
@@ -735,9 +735,9 @@ export class ProjectController {
   static async getVersion(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id, versionId } = req.params;
-      
+
       // TODO: Implement version retrieval
-      
+
       res.json({ message: 'Version retrieval not implemented yet' });
     } catch (error) {
       next(error);
@@ -749,22 +749,21 @@ export class ProjectController {
       const { id, versionId } = req.params;
 
       // TODO: Implement version restoration
-      
+
       res.json({ message: 'Version restored successfully' });
     } catch (error) {
       next(error);
     }
   }
 
-
   // Comments and feedback
   static async getComments(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      
+
       // TODO: Implement comment retrieval
       const comments: any[] = [];
-      
+
       res.json(comments);
     } catch (error) {
       next(error);
@@ -777,7 +776,7 @@ export class ProjectController {
       const { content, position } = req.body;
 
       // TODO: Implement comment addition
-      
+
       res.status(201).json({ message: 'Comment added successfully' });
     } catch (error) {
       next(error);
@@ -790,7 +789,7 @@ export class ProjectController {
       const updates = req.body;
 
       // TODO: Implement comment update
-      
+
       res.json({ message: 'Comment updated successfully' });
     } catch (error) {
       next(error);
@@ -802,7 +801,7 @@ export class ProjectController {
       const { id, commentId } = req.params;
 
       // TODO: Implement comment deletion
-      
+
       res.status(204).send();
     } catch (error) {
       next(error);
@@ -812,10 +811,10 @@ export class ProjectController {
   static async getFeedback(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      
+
       // TODO: Implement feedback retrieval
       const feedback: any[] = [];
-      
+
       res.json(feedback);
     } catch (error) {
       next(error);
@@ -828,7 +827,7 @@ export class ProjectController {
       const { content, type, rating } = req.body;
 
       // TODO: Implement feedback addition
-      
+
       res.status(201).json({ message: 'Feedback added successfully' });
     } catch (error) {
       next(error);
@@ -841,7 +840,7 @@ export class ProjectController {
       const updates = req.body;
 
       // TODO: Implement feedback update
-      
+
       res.json({ message: 'Feedback updated successfully' });
     } catch (error) {
       next(error);
@@ -852,10 +851,10 @@ export class ProjectController {
   static async getHighlights(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      
+
       // TODO: Implement highlight retrieval
       const highlights: any[] = [];
-      
+
       res.json(highlights);
     } catch (error) {
       next(error);
@@ -868,7 +867,7 @@ export class ProjectController {
       const { content, position, color, note } = req.body;
 
       // TODO: Implement highlight addition
-      
+
       res.status(201).json({ message: 'Highlight added successfully' });
     } catch (error) {
       next(error);
@@ -881,7 +880,7 @@ export class ProjectController {
       const updates = req.body;
 
       // TODO: Implement highlight update
-      
+
       res.json({ message: 'Highlight updated successfully' });
     } catch (error) {
       next(error);
@@ -893,10 +892,10 @@ export class ProjectController {
       const { id, highlightId } = req.params;
 
       // TODO: Implement highlight deletion
-      
+
       res.status(204).send();
     } catch (error) {
       next(error);
     }
   }
-};
+}

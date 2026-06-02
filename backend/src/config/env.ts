@@ -61,11 +61,11 @@ const envSchema = z.object({
 const parseEnv = () => {
   try {
     const env = envSchema.parse(process.env);
-    
+
     // Additional validation per storage backend.
     if (env.FILE_STORAGE_TYPE === 's3') {
       const s3Required = ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'];
-      const missingS3Vars = s3Required.filter(key => !process.env[key]);
+      const missingS3Vars = s3Required.filter((key) => !process.env[key]);
 
       if (missingS3Vars.length > 0) {
         throw new Error(
@@ -82,8 +82,8 @@ const parseEnv = () => {
 
     // Validate that at least one AI API key is provided
     const aiKeys = [env.OPENAI_API_KEY, env.ANTHROPIC_API_KEY, env.GOOGLE_API_KEY];
-    const hasAiKey = aiKeys.some(key => key && key.length > 0);
-    
+    const hasAiKey = aiKeys.some((key) => key && key.length > 0);
+
     if (!hasAiKey) {
       console.warn('⚠️  No AI API keys provided. AI features will be disabled.');
     }
@@ -92,29 +92,29 @@ const parseEnv = () => {
   } catch (error) {
     if (error instanceof z.ZodError) {
       const missingVars = error.errors
-        .filter(err => err.code === 'too_small' && err.minimum === 1)
-        .map(err => err.path.join('.'));
-      
+        .filter((err) => err.code === 'too_small' && err.minimum === 1)
+        .map((err) => err.path.join('.'));
+
       const invalidVars = error.errors
-        .filter(err => err.code !== 'too_small')
-        .map(err => `${err.path.join('.')}: ${err.message}`);
+        .filter((err) => err.code !== 'too_small')
+        .map((err) => `${err.path.join('.')}: ${err.message}`);
 
       console.error('❌ Environment validation failed:');
-      
+
       if (missingVars.length > 0) {
         console.error('Missing required environment variables:');
-        missingVars.forEach(varName => console.error(`  - ${varName}`));
+        missingVars.forEach((varName) => console.error(`  - ${varName}`));
       }
-      
+
       if (invalidVars.length > 0) {
         console.error('Invalid environment variables:');
-        invalidVars.forEach(varName => console.error(`  - ${varName}`));
+        invalidVars.forEach((varName) => console.error(`  - ${varName}`));
       }
-      
+
       console.error('\nPlease check your .env file and ensure all required variables are set.');
       process.exit(1);
     }
-    
+
     console.error('❌ Environment validation failed:', error);
     process.exit(1);
   }

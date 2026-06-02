@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { AuthenticatedRequest } from '../middleware/auth';
 
@@ -8,7 +8,7 @@ export const userController = {
   getProfile: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId!;
-      
+
       // TODO: Implement profile retrieval from database
       const profile = {
         id: userId,
@@ -19,7 +19,7 @@ export const userController = {
         imageUrl: null,
         subscriptionTier: 'free',
         subscriptionEnds: null,
-        createdAt: new Date()
+        createdAt: new Date(),
       };
 
       res.json(profile);
@@ -34,7 +34,7 @@ export const userController = {
       const updates = req.body;
 
       // TODO: Implement profile update
-      
+
       res.json({ message: 'Profile updated successfully' });
     } catch (error) {
       next(error);
@@ -46,7 +46,7 @@ export const userController = {
       const userId = req.userId!;
 
       // TODO: Implement account deletion
-      
+
       res.status(204).send();
     } catch (error) {
       next(error);
@@ -56,7 +56,7 @@ export const userController = {
   getSubscription: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId!;
-      
+
       // TODO: Implement subscription retrieval
       const subscription = {
         tier: 'free',
@@ -64,8 +64,8 @@ export const userController = {
         features: ['basic_writing', 'ai_suggestions'],
         limits: {
           wordsPerMonth: 10000,
-          aiRequestsPerMonth: 100
-        }
+          aiRequestsPerMonth: 100,
+        },
       };
 
       res.json(subscription);
@@ -80,7 +80,7 @@ export const userController = {
       const { tier, paymentMethod } = req.body;
 
       // TODO: Implement subscription update with payment processing
-      
+
       res.json({ message: 'Subscription updated successfully' });
     } catch (error) {
       next(error);
@@ -90,14 +90,14 @@ export const userController = {
   getUsage: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId!;
-      
+
       // TODO: Implement usage retrieval
       const usage = {
         wordsUsed: 0,
         wordsLimit: 10000,
         aiRequestsUsed: 0,
         aiRequestsLimit: 100,
-        resetDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days from now
+        resetDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
       };
 
       res.json(usage);
@@ -111,7 +111,7 @@ export const userController = {
       const userId = req.userId!;
 
       // TODO: Implement usage reset
-      
+
       res.json({ message: 'Usage reset successfully' });
     } catch (error) {
       next(error);
@@ -121,10 +121,10 @@ export const userController = {
   getUserStories: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId!;
-      
+
       // TODO: Implement user stories retrieval
       const stories: any[] = [];
-      
+
       res.json(stories);
     } catch (error) {
       next(error);
@@ -134,10 +134,10 @@ export const userController = {
   getUserCharacters: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId!;
-      
+
       // TODO: Implement user characters retrieval
       const characters: any[] = [];
-      
+
       res.json(characters);
     } catch (error) {
       next(error);
@@ -147,10 +147,10 @@ export const userController = {
   getUserWorlds: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId!;
-      
+
       // TODO: Implement user worlds retrieval
       const worlds: any[] = [];
-      
+
       res.json(worlds);
     } catch (error) {
       next(error);
@@ -160,10 +160,10 @@ export const userController = {
   getUserResearch: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId!;
-      
+
       // TODO: Implement user research retrieval
       const research: any[] = [];
-      
+
       res.json(research);
     } catch (error) {
       next(error);
@@ -173,10 +173,10 @@ export const userController = {
   getUserNotes: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId!;
-      
+
       // TODO: Implement user notes retrieval
       const notes: any[] = [];
-      
+
       res.json(notes);
     } catch (error) {
       next(error);
@@ -186,7 +186,7 @@ export const userController = {
   getPreferences: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId!;
-      
+
       // TODO: Implement preferences retrieval
       const preferences = {
         theme: 'light',
@@ -194,18 +194,18 @@ export const userController = {
           fontSize: 14,
           fontFamily: 'monospace',
           lineHeight: 1.5,
-          showLineNumbers: true
+          showLineNumbers: true,
         },
         ai: {
           defaultModel: 'gpt-3.5-turbo',
           temperature: 0.7,
-          maxTokens: 1000
+          maxTokens: 1000,
         },
         notifications: {
           email: true,
           push: true,
-          collaboration: true
-        }
+          collaboration: true,
+        },
       };
 
       res.json(preferences);
@@ -220,7 +220,7 @@ export const userController = {
       const updates = req.body;
 
       // TODO: Implement preferences update
-      
+
       res.json({ message: 'Preferences updated successfully' });
     } catch (error) {
       next(error);
@@ -231,18 +231,18 @@ export const userController = {
     try {
       const userId = req.userId!;
       const { page = 1, limit = 20 } = req.query;
-      
+
       // TODO: Implement activity retrieval
       const activity: any[] = [];
-      
+
       res.json({
         activity,
         pagination: {
           page: Number(page),
           limit: Number(limit),
           total: 0,
-          pages: 0
-        }
+          pages: 0,
+        },
       });
     } catch (error) {
       next(error);
@@ -333,5 +333,5 @@ export const userController = {
     } catch (error) {
       next(error);
     }
-  }
+  },
 };

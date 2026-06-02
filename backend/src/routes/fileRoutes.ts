@@ -5,8 +5,16 @@ import { fileStorageService } from '../services/fileStorageService';
 const router = Router();
 
 // File upload
-router.post('/upload', fileStorageService.getMulterConfig().single('file'), fileController.uploadFile);
-router.post('/upload-multiple', fileStorageService.getMulterConfig().array('files', 10), fileController.uploadMultipleFiles);
+router.post(
+  '/upload',
+  fileStorageService.getMulterConfig().single('file'),
+  fileController.uploadFile
+);
+router.post(
+  '/upload-multiple',
+  fileStorageService.getMulterConfig().array('files', 10),
+  fileController.uploadMultipleFiles
+);
 
 // File management
 router.get('/', fileController.getFiles);

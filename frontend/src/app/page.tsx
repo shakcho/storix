@@ -1,21 +1,21 @@
-import { redirect } from 'next/navigation'
-import { auth } from '@clerk/nextjs/server'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { ArrowRight, BookOpen, Users, Zap, Shield, Globe } from 'lucide-react'
-import Link from 'next/link'
+import { redirect } from 'next/navigation';
+import { auth } from '@clerk/nextjs/server';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { ArrowRight, BookOpen, Users, Zap, Shield, Globe } from 'lucide-react';
+import Link from 'next/link';
 
 export default async function HomePage() {
   try {
-    const { userId } = await auth()
+    const { userId } = await auth();
 
     if (userId) {
-      redirect('/dashboard')
+      redirect('/dashboard');
     }
   } catch (error) {
     // If Clerk is not properly configured, continue to show the landing page
-    console.warn('Clerk authentication not configured:', error)
+    console.warn('Clerk authentication not configured:', error);
   }
 
   return (
@@ -40,30 +40,28 @@ export default async function HomePage() {
 
       {/* Hero Section */}
       <main className="container mx-auto px-4 py-16">
-        <div className="text-center max-w-4xl mx-auto">
-          <h1 className="text-5xl font-bold text-foreground mb-6">
-            Write Your Next Great Story
-          </h1>
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Storix is the ultimate platform for professional and hobbyist writers. 
-            Create, collaborate, and publish your stories with AI-powered assistance 
-            and real-time collaboration tools.
+        <div className="mx-auto max-w-4xl text-center">
+          <h1 className="mb-6 text-5xl font-bold text-foreground">Write Your Next Great Story</h1>
+          <p className="mx-auto mb-8 max-w-2xl text-xl text-muted-foreground">
+            Storix is the ultimate platform for professional and hobbyist writers. Create,
+            collaborate, and publish your stories with AI-powered assistance and real-time
+            collaboration tools.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col justify-center gap-4 sm:flex-row">
             <Link href="/sign-up">
-              <Button size="lg" className="text-lg px-8 py-6">
+              <Button size="lg" className="px-8 py-6 text-lg">
                 Start Writing Free
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-            <Button variant="outline" size="lg" className="text-lg px-8 py-6">
+            <Button variant="outline" size="lg" className="px-8 py-6 text-lg">
               Watch Demo
             </Button>
           </div>
         </div>
 
         {/* Features Grid */}
-        <div className="mt-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="mt-24 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           <Card className="border-0 shadow-lg transition-[transform,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0">
             <CardHeader>
               <div className="flex items-center space-x-2">
@@ -71,7 +69,8 @@ export default async function HomePage() {
                 <CardTitle>AI-Powered Writing</CardTitle>
               </div>
               <CardDescription>
-                Get intelligent suggestions, character development, plot ideas, and writing improvements powered by advanced AI models.
+                Get intelligent suggestions, character development, plot ideas, and writing
+                improvements powered by advanced AI models.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -91,7 +90,8 @@ export default async function HomePage() {
                 <CardTitle>Real-Time Collaboration</CardTitle>
               </div>
               <CardDescription>
-                Collaborate with editors, beta readers, and co-authors in real-time with live editing, comments, and feedback.
+                Collaborate with editors, beta readers, and co-authors in real-time with live
+                editing, comments, and feedback.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -111,7 +111,8 @@ export default async function HomePage() {
                 <CardTitle>Professional Tools</CardTitle>
               </div>
               <CardDescription>
-                Everything you need to plan, write, and publish your story with professional-grade tools and features.
+                Everything you need to plan, write, and publish your story with professional-grade
+                tools and features.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -131,7 +132,8 @@ export default async function HomePage() {
                 <CardTitle>Secure & Private</CardTitle>
               </div>
               <CardDescription>
-                Your work is protected with enterprise-grade security, encryption, and privacy controls.
+                Your work is protected with enterprise-grade security, encryption, and privacy
+                controls.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -151,7 +153,8 @@ export default async function HomePage() {
                 <CardTitle>Offline Support</CardTitle>
               </div>
               <CardDescription>
-                Work anywhere with full offline support and local AI model integration for complete privacy.
+                Work anywhere with full offline support and local AI model integration for complete
+                privacy.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -167,11 +170,14 @@ export default async function HomePage() {
           <Card className="border-0 shadow-lg transition-[transform,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0">
             <CardHeader>
               <div className="flex items-center space-x-2">
-                <Badge variant="secondary" className="w-fit">Flexible</Badge>
+                <Badge variant="secondary" className="w-fit">
+                  Flexible
+                </Badge>
                 <CardTitle>Multiple AI Models</CardTitle>
               </div>
               <CardDescription>
-                Choose from OpenAI, Claude, Gemini, or bring your own model. All compatible with OpenAI's API format.
+                Choose from OpenAI, Claude, Gemini, or bring your own model. All compatible with
+                OpenAI's API format.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -187,18 +193,16 @@ export default async function HomePage() {
 
         {/* Pricing Preview */}
         <div className="mt-24 text-center">
-          <h2 className="text-3xl font-bold text-foreground mb-4">
-            Simple, Transparent Pricing
-          </h2>
-          <p className="text-muted-foreground mb-8">
-            Start free, upgrade when you need more power
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+          <h2 className="mb-4 text-3xl font-bold text-foreground">Simple, Transparent Pricing</h2>
+          <p className="mb-8 text-muted-foreground">Start free, upgrade when you need more power</p>
+          <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-3">
             <Card className="border-2">
               <CardHeader>
                 <CardTitle>Free</CardTitle>
                 <CardDescription>Perfect for getting started</CardDescription>
-                <div className="text-3xl font-bold">$0<span className="text-sm font-normal">/month</span></div>
+                <div className="text-3xl font-bold">
+                  $0<span className="text-sm font-normal">/month</span>
+                </div>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm">
@@ -214,7 +218,9 @@ export default async function HomePage() {
               <CardHeader>
                 <CardTitle>Pro</CardTitle>
                 <CardDescription>For serious writers</CardDescription>
-                <div className="text-3xl font-bold">$19<span className="text-sm font-normal">/month</span></div>
+                <div className="text-3xl font-bold">
+                  $19<span className="text-sm font-normal">/month</span>
+                </div>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm">
@@ -231,7 +237,9 @@ export default async function HomePage() {
               <CardHeader>
                 <CardTitle>Enterprise</CardTitle>
                 <CardDescription>For teams and organizations</CardDescription>
-                <div className="text-3xl font-bold">$99<span className="text-sm font-normal">/month</span></div>
+                <div className="text-3xl font-bold">
+                  $99<span className="text-sm font-normal">/month</span>
+                </div>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm">
@@ -250,16 +258,24 @@ export default async function HomePage() {
       {/* Footer */}
       <footer className="mt-24 border-t border-border py-12">
         <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="flex items-center space-x-2 mb-4 md:mb-0">
+          <div className="flex flex-col items-center justify-between md:flex-row">
+            <div className="mb-4 flex items-center space-x-2 md:mb-0">
               <BookOpen className="h-6 w-6 text-primary" />
               <span className="text-lg font-semibold">Storix</span>
             </div>
             <div className="flex space-x-6 text-sm text-muted-foreground">
-              <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
-              <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
-              <Link href="/support" className="hover:text-foreground transition-colors">Support</Link>
-              <Link href="/blog" className="hover:text-foreground transition-colors">Blog</Link>
+              <Link href="/privacy" className="transition-colors hover:text-foreground">
+                Privacy
+              </Link>
+              <Link href="/terms" className="transition-colors hover:text-foreground">
+                Terms
+              </Link>
+              <Link href="/support" className="transition-colors hover:text-foreground">
+                Support
+              </Link>
+              <Link href="/blog" className="transition-colors hover:text-foreground">
+                Blog
+              </Link>
             </div>
           </div>
           <div className="mt-8 text-center text-sm text-muted-foreground">
@@ -268,5 +284,5 @@ export default async function HomePage() {
         </div>
       </footer>
     </div>
-  )
+  );
 }

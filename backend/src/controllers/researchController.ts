@@ -21,11 +21,8 @@ export class ResearchController {
       const project = await prisma.project.findFirst({
         where: {
           id: projectId,
-          OR: [
-            { authorId: userId },
-            { collaborators: { some: { userId } } }
-          ]
-        }
+          OR: [{ authorId: userId }, { collaborators: { some: { userId } } }],
+        },
       });
 
       if (!project) {
@@ -35,9 +32,9 @@ export class ResearchController {
       const researchFiles = await prisma.researchFile.findMany({
         where: {
           projectId,
-          userId
+          userId,
         },
-        orderBy: { updatedAt: 'desc' }
+        orderBy: { updatedAt: 'desc' },
       });
 
       res.json(researchFiles);
@@ -50,15 +47,15 @@ export class ResearchController {
   // Create a new research file
   static async createResearchFile(req: AuthenticatedRequest, res: Response) {
     try {
-      const { 
-        projectId, 
-        title, 
-        description, 
-        fileType, 
-        content, 
-        fileUrl, 
-        metadata, 
-        tags = [] 
+      const {
+        projectId,
+        title,
+        description,
+        fileType,
+        content,
+        fileUrl,
+        metadata,
+        tags = [],
       } = req.body;
       const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
@@ -74,11 +71,8 @@ export class ResearchController {
       const project = await prisma.project.findFirst({
         where: {
           id: projectId,
-          OR: [
-            { authorId: userId },
-            { collaborators: { some: { userId } } }
-          ]
-        }
+          OR: [{ authorId: userId }, { collaborators: { some: { userId } } }],
+        },
       });
 
       if (!project) {
@@ -95,8 +89,8 @@ export class ResearchController {
           metadata,
           tags,
           projectId,
-          userId
-        }
+          userId,
+        },
       });
 
       res.status(201).json(researchFile);
@@ -110,13 +104,7 @@ export class ResearchController {
   static async updateResearchFile(req: AuthenticatedRequest, res: Response) {
     try {
       const { researchId } = req.params;
-      const { 
-        title, 
-        description, 
-        content, 
-        metadata, 
-        tags 
-      } = req.body;
+      const { title, description, content, metadata, tags } = req.body;
       const userId = req.userId ? await getOrCreateUser(req.userId, req.user) : undefined;
 
       if (!userId) {
@@ -126,7 +114,7 @@ export class ResearchController {
       const researchFile = await prisma.researchFile.updateMany({
         where: {
           id: researchId,
-          userId
+          userId,
         },
         data: {
           ...(title && { title: title.trim() }),
@@ -134,8 +122,8 @@ export class ResearchController {
           ...(content !== undefined && { content: content?.trim() }),
           ...(metadata !== undefined && { metadata }),
           ...(tags !== undefined && { tags }),
-          updatedAt: new Date()
-        }
+          updatedAt: new Date(),
+        },
       });
 
       if (researchFile.count === 0) {
@@ -162,8 +150,8 @@ export class ResearchController {
       const researchFile = await prisma.researchFile.deleteMany({
         where: {
           id: researchId,
-          userId
-        }
+          userId,
+        },
       });
 
       if (researchFile.count === 0) {
@@ -190,8 +178,8 @@ export class ResearchController {
       const researchFile = await prisma.researchFile.findFirst({
         where: {
           id: researchId,
-          userId
-        }
+          userId,
+        },
       });
 
       if (!researchFile) {

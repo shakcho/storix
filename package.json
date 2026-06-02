@@ -1,0 +1,19 @@
+{
+  "name": "storix",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Storix monorepo — root tooling for git hooks, linting and formatting",
+  "scripts": {
+    "prepare": "husky",
+    "format": "prettier --write \"frontend/src/**/*.{ts,tsx,js,jsx,json,css}\" \"backend/src/**/*.ts\" \"*.{json,md,yml,yaml}\"",
+    "format:check": "prettier --check \"frontend/src/**/*.{ts,tsx,js,jsx,json,css}\" \"backend/src/**/*.ts\" \"*.{json,md,yml,yaml}\"",
+    "lint": "npm run lint --prefix frontend && npm run lint --prefix backend",
+    "type-check": "npm run type-check --prefix frontend && npm run type-check --prefix backend"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.2",
+    "prettier": "^3.8.3",
+    "prettier-plugin-tailwindcss": "^0.8.0"
+  }
+}

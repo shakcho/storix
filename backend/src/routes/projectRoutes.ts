@@ -667,5 +667,4 @@ router.put('/:id/chapters/:chapterId', ProjectController.updateChapter);
  */
 router.delete('/:id/chapters/:chapterId', ProjectController.deleteChapter);
 
-
 export default router;

@@ -21,11 +21,8 @@ export class ChatController {
       const project = await prisma.project.findFirst({
         where: {
           id: projectId,
-          OR: [
-            { authorId: userId },
-            { collaborators: { some: { userId } } }
-          ]
-        }
+          OR: [{ authorId: userId }, { collaborators: { some: { userId } } }],
+        },
       });
 
       if (!project) {
@@ -35,15 +32,15 @@ export class ChatController {
       const chats = await prisma.chat.findMany({
         where: {
           projectId,
-          userId
+          userId,
         },
         include: {
           messages: {
             orderBy: { createdAt: 'asc' },
-            take: 1 // Get first message for preview
-          }
+            take: 1, // Get first message for preview
+          },
         },
-        orderBy: { updatedAt: 'desc' }
+        orderBy: { updatedAt: 'desc' },
       });
 
       res.json(chats);
@@ -67,11 +64,8 @@ export class ChatController {
       const project = await prisma.project.findFirst({
         where: {
           id: projectId,
-          OR: [
-            { authorId: userId },
-            { collaborators: { some: { userId } } }
-          ]
-        }
+          OR: [{ authorId: userId }, { collaborators: { some: { userId } } }],
+        },
       });
 
       if (!project) {
@@ -86,13 +80,14 @@ export class ChatController {
           messages: {
             create: {
               role: 'assistant',
-              content: "Hello! I'm your AI writing assistant. I can help you with character development, plot structure, world-building, dialogue, and much more. What would you like to work on today?"
-            }
-          }
+              content:
+                "Hello! I'm your AI writing assistant. I can help you with character development, plot structure, world-building, dialogue, and much more. What would you like to work on today?",
+            },
+          },
         },
         include: {
-          messages: true
-        }
+          messages: true,
+        },
       });
 
       res.status(201).json(chat);
@@ -115,13 +110,13 @@ export class ChatController {
       const chat = await prisma.chat.findFirst({
         where: {
           id: chatId,
-          userId
+          userId,
         },
         include: {
           messages: {
-            orderBy: { createdAt: 'asc' }
-          }
-        }
+            orderBy: { createdAt: 'asc' },
+          },
+        },
       });
 
       if (!chat) {
@@ -158,8 +153,8 @@ export class ChatController {
       const chat = await prisma.chat.findFirst({
         where: {
           id: chatId,
-          userId
-        }
+          userId,
+        },
       });
 
       if (!chat) {
@@ -170,14 +165,14 @@ export class ChatController {
         data: {
           chatId,
           role,
-          content: content.trim()
-        }
+          content: content.trim(),
+        },
       });
 
       // Update chat's updatedAt timestamp
       await prisma.chat.update({
         where: { id: chatId },
-        data: { updatedAt: new Date() }
+        data: { updatedAt: new Date() },
       });
 
       res.status(201).json(message);
@@ -205,11 +200,11 @@ export class ChatController {
       const chat = await prisma.chat.updateMany({
         where: {
           id: chatId,
-          userId
+          userId,
         },
         data: {
-          title: title.trim()
-        }
+          title: title.trim(),
+        },
       });
 
       if (chat.count === 0) {
@@ -236,8 +231,8 @@ export class ChatController {
       const chat = await prisma.chat.deleteMany({
         where: {
           id: chatId,
-          userId
-        }
+          userId,
+        },
       });
 
       if (chat.count === 0) {

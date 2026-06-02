@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { fileStorageService } from '../services/fileStorageService';
 import { logger } from '../utils/logger';
@@ -14,7 +14,7 @@ export const fileController = {
       }
 
       const storedFile = await fileStorageService.storeFile(file, userId);
-      
+
       res.status(201).json(storedFile);
     } catch (error) {
       logger.error('File upload error:', error);
@@ -32,9 +32,9 @@ export const fileController = {
       }
 
       const storedFiles = await Promise.all(
-        files.map(file => fileStorageService.storeFile(file, userId))
+        files.map((file) => fileStorageService.storeFile(file, userId))
       );
-      
+
       res.status(201).json(storedFiles);
     } catch (error) {
       logger.error('Multiple file upload error:', error);
@@ -46,18 +46,18 @@ export const fileController = {
     try {
       const userId = req.userId!;
       const { page = 1, limit = 20, type, storyId } = req.query;
-      
+
       // TODO: Implement file retrieval from database
       const files: any[] = [];
-      
+
       res.json({
         files,
         pagination: {
           page: Number(page),
           limit: Number(limit),
           total: 0,
-          pages: 0
-        }
+          pages: 0,
+        },
       });
     } catch (error) {
       next(error);
@@ -71,7 +71,7 @@ export const fileController = {
 
       // TODO: Implement file retrieval with permission check
       const file = null;
-      
+
       if (!file) {
         return res.status(404).json({ error: 'File not found' });
       }
@@ -88,7 +88,7 @@ export const fileController = {
       const userId = req.userId!;
 
       // TODO: Implement file download with permission check
-      
+
       res.status(404).json({ error: 'File download not implemented yet' });
     } catch (error) {
       next(error);
@@ -106,7 +106,7 @@ export const fileController = {
 
       // TODO: Implement file deletion with permission check
       const success = await fileStorageService.deleteFile(id);
-      
+
       if (!success) {
         return res.status(404).json({ error: 'File not found' });
       }
@@ -123,7 +123,7 @@ export const fileController = {
       const userId = req.userId!;
 
       // TODO: Implement file metadata retrieval
-      
+
       res.json({ message: 'File metadata retrieval not implemented yet' });
     } catch (error) {
       next(error);
@@ -137,7 +137,7 @@ export const fileController = {
       const updates = req.body;
 
       // TODO: Implement file metadata update
-      
+
       res.json({ message: 'File metadata updated successfully' });
     } catch (error) {
       next(error);
@@ -154,7 +154,7 @@ export const fileController = {
       }
 
       const url = await fileStorageService.getFileUrl(id);
-      
+
       if (!url) {
         return res.status(404).json({ error: 'File not found' });
       }
@@ -168,9 +168,9 @@ export const fileController = {
   getStorageStats: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId!;
-      
+
       const stats = await fileStorageService.getStorageStats();
-      
+
       res.json(stats);
     } catch (error) {
       next(error);
@@ -182,10 +182,10 @@ export const fileController = {
       const userId = req.userId!;
 
       // TODO: Implement storage cleanup logic
-      
+
       res.json({ message: 'Storage cleanup completed' });
     } catch (error) {
       next(error);
     }
-  }
+  },
 };

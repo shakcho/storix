@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { aiService } from '../services/aiService';
 import { logger } from '../utils/logger';
@@ -8,10 +8,10 @@ export const aiController = {
   getModels: async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.userId!;
-      
+
       // TODO: Implement model retrieval from database
       const models: any[] = [];
-      
+
       res.json(models);
     } catch (error) {
       next(error);
@@ -32,7 +32,7 @@ export const aiController = {
         baseUrl,
         isDefault: false,
         isActive: true,
-        userId
+        userId,
       };
 
       res.status(201).json(model);
@@ -48,7 +48,7 @@ export const aiController = {
       const updates = req.body;
 
       // TODO: Implement model update
-      
+
       res.json({ message: 'Model updated successfully' });
     } catch (error) {
       next(error);
@@ -61,7 +61,7 @@ export const aiController = {
       const userId = req.userId!;
 
       // TODO: Implement model deletion
-      
+
       res.status(204).send();
     } catch (error) {
       next(error);
@@ -75,13 +75,13 @@ export const aiController = {
 
       // TODO: Get model from database and test it
       const model = null;
-      
+
       if (!model) {
         return res.status(404).json({ error: 'Model not found' });
       }
 
       const isWorking = await aiService.testModel(model);
-      
+
       res.json({ isWorking });
     } catch (error) {
       next(error);
@@ -99,7 +99,7 @@ export const aiController = {
         modelId,
         maxTokens,
         temperature,
-        systemPrompt
+        systemPrompt,
       });
 
       res.json(response);
@@ -119,7 +119,7 @@ export const aiController = {
       }
 
       const response = await aiService.improveWriting(text, improvementType);
-      
+
       res.json(response);
     } catch (error) {
       logger.error('Writing improvement error:', error);
@@ -137,7 +137,7 @@ export const aiController = {
       }
 
       const response = await aiService.generateStorySuggestions(prompt, context);
-      
+
       res.json(response);
     } catch (error) {
       logger.error('Suggestion generation error:', error);
@@ -156,7 +156,7 @@ export const aiController = {
       }
 
       const response = await aiService.generateCharacterDescription(characterType, genre);
-      
+
       res.json(response);
     } catch (error) {
       logger.error('Character generation error:', error);
@@ -174,7 +174,7 @@ export const aiController = {
       }
 
       const response = await aiService.generateWorldBuilding(genre, setting);
-      
+
       res.json(response);
     } catch (error) {
       logger.error('World generation error:', error);
@@ -191,11 +191,12 @@ export const aiController = {
 
       const response = await aiService.generateText({
         prompt,
-        systemPrompt: 'You are a plot development expert. Create engaging, well-structured plot outlines with clear conflict, rising action, climax, and resolution.',
+        systemPrompt:
+          'You are a plot development expert. Create engaging, well-structured plot outlines with clear conflict, rising action, climax, and resolution.',
         maxTokens: 800,
-        temperature: 0.8
+        temperature: 0.8,
       });
-      
+
       res.json(response);
     } catch (error) {
       logger.error('Plot generation error:', error);
@@ -216,11 +217,12 @@ export const aiController = {
 
       const response = await aiService.generateText({
         prompt,
-        systemPrompt: 'You are a dialogue expert. Write natural, engaging dialogue that reveals character, advances plot, and feels authentic to each character\'s voice.',
+        systemPrompt:
+          "You are a dialogue expert. Write natural, engaging dialogue that reveals character, advances plot, and feels authentic to each character's voice.",
         maxTokens: 500,
-        temperature: 0.7
+        temperature: 0.7,
       });
-      
+
       res.json(response);
     } catch (error) {
       logger.error('Dialogue generation error:', error);
@@ -239,7 +241,7 @@ export const aiController = {
       }
 
       const response = await aiService.analyzeText(text, analysisType);
-      
+
       res.json(response);
     } catch (error) {
       logger.error('Text analysis error:', error);
@@ -259,16 +261,16 @@ export const aiController = {
       const lengthPrompts = {
         short: 'Provide a brief summary in 1-2 sentences.',
         medium: 'Provide a concise summary in 2-3 sentences.',
-        long: 'Provide a detailed summary in 3-5 sentences.'
+        long: 'Provide a detailed summary in 3-5 sentences.',
       };
 
       const response = await aiService.generateText({
         prompt: `Summarize this text: ${text}`,
         systemPrompt: lengthPrompts[length as keyof typeof lengthPrompts] || lengthPrompts.medium,
         maxTokens: 200,
-        temperature: 0.3
+        temperature: 0.3,
       });
-      
+
       res.json(response);
     } catch (error) {
       logger.error('Text summarization error:', error);
@@ -286,19 +288,22 @@ export const aiController = {
       }
 
       const structurePrompts = {
-        'three-act': 'Create a three-act structure outline with setup, confrontation, and resolution.',
+        'three-act':
+          'Create a three-act structure outline with setup, confrontation, and resolution.',
         'five-act': 'Create a five-act structure outline following classical dramatic structure.',
-        'hero-journey': 'Create a hero\'s journey outline with the classic stages.',
-        'chapter': 'Create a chapter-by-chapter outline.'
+        'hero-journey': "Create a hero's journey outline with the classic stages.",
+        chapter: 'Create a chapter-by-chapter outline.',
       };
 
       const response = await aiService.generateText({
         prompt: `Create an outline for this story concept: ${text}`,
-        systemPrompt: structurePrompts[structure as keyof typeof structurePrompts] || structurePrompts['three-act'],
+        systemPrompt:
+          structurePrompts[structure as keyof typeof structurePrompts] ||
+          structurePrompts['three-act'],
         maxTokens: 600,
-        temperature: 0.6
+        temperature: 0.6,
       });
-      
+
       res.json(response);
     } catch (error) {
       logger.error('Outline generation error:', error);
@@ -319,16 +324,16 @@ export const aiController = {
       const depthPrompts = {
         basic: 'Provide basic information and key facts.',
         medium: 'Provide detailed information with examples and context.',
-        deep: 'Provide comprehensive research with multiple perspectives and sources.'
+        deep: 'Provide comprehensive research with multiple perspectives and sources.',
       };
 
       const response = await aiService.generateText({
         prompt: `Research information about ${topic}${genre ? ` for a ${genre} story` : ''}.`,
         systemPrompt: `You are a research assistant. ${depthPrompts[depth as keyof typeof depthPrompts] || depthPrompts.medium} Focus on accuracy and relevance to creative writing.`,
         maxTokens: 800,
-        temperature: 0.4
+        temperature: 0.4,
       });
-      
+
       res.json(response);
     } catch (error) {
       logger.error('Research generation error:', error);
@@ -347,15 +352,16 @@ export const aiController = {
 
       const response = await aiService.generateText({
         prompt: `Fact-check this text: ${text}${context ? `\n\nContext: ${context}` : ''}`,
-        systemPrompt: 'You are a fact-checking expert. Identify any factual inaccuracies, inconsistencies, or areas that need verification. Be specific about what needs to be checked.',
+        systemPrompt:
+          'You are a fact-checking expert. Identify any factual inaccuracies, inconsistencies, or areas that need verification. Be specific about what needs to be checked.',
         maxTokens: 400,
-        temperature: 0.2
+        temperature: 0.2,
       });
-      
+
       res.json(response);
     } catch (error) {
       logger.error('Fact-checking error:', error);
       next(error);
     }
-  }
+  },
 };

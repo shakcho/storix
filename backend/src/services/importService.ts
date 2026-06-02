@@ -37,10 +37,7 @@ function htmlToText(html: string): string {
 }
 
 function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /**
@@ -121,8 +118,7 @@ export async function parsePdf(buffer: Buffer): Promise<{ html: string; warnings
     };
 
     for (const line of lines) {
-      const isHeading =
-        line.fontSize > medianFontSize * 1.3 && htmlToText(line.text).length <= 80;
+      const isHeading = line.fontSize > medianFontSize * 1.3 && htmlToText(line.text).length <= 80;
       // A large vertical gap from the previous line starts a new paragraph.
       const gap = prevY === null ? 0 : Math.abs(prevY - line.y);
       if (prevY !== null && gap > line.fontSize * 1.8) flushParagraph();
@@ -190,7 +186,7 @@ export function splitIntoChapters(html: string, fallbackTitle: string): ParsedCh
     const matchIndex = match.index ?? 0;
     const title = htmlToText(match[1] ?? '') || `Chapter ${chapters.length + 1}`;
     const start = matchIndex + match[0].length;
-    const end = i + 1 < matches.length ? matches[i + 1]?.index ?? trimmed.length : trimmed.length;
+    const end = i + 1 < matches.length ? (matches[i + 1]?.index ?? trimmed.length) : trimmed.length;
     const content = trimmed.slice(start, end).trim();
     chapters.push({ title, content });
   });
@@ -210,8 +206,7 @@ export async function parseManuscript(
   split = true
 ): Promise<ParseResult> {
   try {
-    const { html, warnings } =
-      format === 'docx' ? await parseDocx(buffer) : await parsePdf(buffer);
+    const { html, warnings } = format === 'docx' ? await parseDocx(buffer) : await parsePdf(buffer);
     const chapters = split
       ? splitIntoChapters(html, fallbackTitle)
       : html.trim()

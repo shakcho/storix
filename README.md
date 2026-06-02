@@ -113,7 +113,6 @@ A comprehensive platform for professional and hobbyist writers to create, collab
    ```
 
    Update the environment variables with your actual values:
-
    - Clerk authentication keys
    - Database connection string
    - AI API keys

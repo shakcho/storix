@@ -35,7 +35,7 @@ class FileStorageService {
         'audio/wav',
         'audio/mp3',
         'video/mp4',
-        'video/webm'
+        'video/webm',
       ];
 
       if (allowedTypes.includes(file.mimetype)) {
@@ -50,11 +50,15 @@ class FileStorageService {
       fileFilter,
       limits: {
         fileSize: 50 * 1024 * 1024, // 50MB limit
-      }
+      },
     });
   }
 
-  async storeFile(file: Express.Multer.File, userId: string, storyId?: string): Promise<StoredFile> {
+  async storeFile(
+    file: Express.Multer.File,
+    userId: string,
+    storyId?: string
+  ): Promise<StoredFile> {
     try {
       const fileId = uuidv4();
       const fileExtension = path.extname(file.originalname);
@@ -73,7 +77,7 @@ class FileStorageService {
         size: file.size,
         path: key,
         url,
-        createdAt: new Date()
+        createdAt: new Date(),
       };
 
       logger.info(`File stored: ${storedFile.originalName} (${storedFile.size} bytes) -> ${key}`);
@@ -128,7 +132,7 @@ class FileStorageService {
       return {
         totalFiles,
         totalSize,
-        availableSpace: 0 // object storage is effectively unbounded
+        availableSpace: 0, // object storage is effectively unbounded
       };
     } catch (error) {
       logger.error('Storage stats error:', error);

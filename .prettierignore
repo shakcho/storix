@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+logs/
+uploads/
+backend/uploads/
+**/package-lock.json
+**/*.tsbuildinfo
+backend/prisma/migrations/
+*.log
