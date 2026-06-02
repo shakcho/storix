@@ -33,6 +33,7 @@
     "nodemailer": "^6.9.8",
     "openai": "^4.20.1",
     "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.0.227",
     "prisma": "^5.7.1",
     "redis": "^4.6.12",
     "sharp": "^0.33.1",

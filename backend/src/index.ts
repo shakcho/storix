@@ -20,6 +20,7 @@ import collaborationRoutes from './routes/collaborationRoutes';
 import fileRoutes from './routes/fileRoutes';
 import chatRoutes from './routes/chatRoutes';
 import researchRoutes from './routes/researchRoutes';
+import importRoutes from './routes/importRoutes';
 
 // Socket handlers
 import { setupSocketHandlers } from './services/socketService';
@@ -118,6 +119,7 @@ app.use('/api/collaboration', authMiddleware, collaborationRoutes);
 app.use('/api/files', authMiddleware, fileRoutes);
 app.use('/api/chats', authMiddleware, chatRoutes);
 app.use('/api/research', authMiddleware, researchRoutes);
+app.use('/api/import', authMiddleware, importRoutes);
 
 // Socket.io setup
 setupSocketHandlers(io);

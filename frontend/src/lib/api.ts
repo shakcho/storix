@@ -13,11 +13,13 @@ async function apiRequest<T>(
 ): Promise<T> {
   const url = `${API_BASE_URL}/api${endpoint}`;
   const { token, ...fetchOptions } = options;
-  
+  // For FormData bodies, let the browser set Content-Type (it adds the multipart boundary).
+  const isFormData = fetchOptions.body instanceof FormData;
+
   try {
     const response = await fetch(url, {
       headers: {
-        'Content-Type': 'application/json',
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
         ...(token && { 'Authorization': `Bearer ${token}` }),
         ...fetchOptions.headers,
       },
@@ -156,6 +158,33 @@ export const researchApi = {
     apiRequest(`/research/${researchId}`, {
       method: 'DELETE',
     }),
+};
+
+// Import API — parse a DOCX/PDF into chapters (stateless; no DB writes).
+export interface ParsedChapter {
+  title: string;
+  content: string;
+}
+
+export interface ImportParseResult {
+  format: 'docx' | 'pdf';
+  chapters: ParsedChapter[];
+  warnings: string[];
+  suggestedTitle: string;
+}
+
+export const importApi = {
+  // split=false keeps the whole document as a single chapter (for "import into this chapter").
+  parse: (file: File, token?: string, options?: { split?: boolean }): Promise<ImportParseResult> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (options?.split === false) formData.append('split', 'false');
+    return apiRequest<ImportParseResult>('/import/parse', {
+      method: 'POST',
+      body: formData,
+      token,
+    });
+  },
 };
 
 export { ApiError };

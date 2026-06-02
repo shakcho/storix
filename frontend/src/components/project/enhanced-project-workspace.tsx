@@ -13,7 +13,6 @@ import {
   Save,
   Eye,
   EyeOff,
-  Menu,
   X,
   Feather,
   BookOpen,
@@ -33,7 +32,8 @@ import {
   Edit3,
   Trash2,
   FolderOpen,
-  StickyNote
+  StickyNote,
+  Upload
 } from 'lucide-react'
 import { RichTextEditor } from '../editor/rich-text-editor'
 import {
@@ -43,6 +43,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import { ImportDialog } from '@/components/project/import-dialog'
 import { useChapters, useCreateChapter, useUpdateChapter, useDeleteChapter } from '@/hooks/use-chapters'
 import { useUpdateProject } from '@/hooks/use-projects'
 import { useProjectResearch } from '@/hooks/use-research'
@@ -60,13 +61,18 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
   const editorRef = useRef<any>(null)
   const [wordCount, setWordCount] = useState(0)
   const [showToolbar, setShowToolbar] = useState(true)
-  const [showLeftSidebar, setShowLeftSidebar] = useState(true)
+  // The left sidebar shows in normal mode and is hidden in focus mode (there's
+  // no separate toggle — focus mode is the single control for chrome).
   const [showAIChat, setShowAIChat] = useState(false)
   const [isFocusMode, setIsFocusMode] = useState(false)
   const [lastSaved, setLastSaved] = useState<Date>(new Date())
   const [viewMode, setViewMode] = useState<ViewMode>('write')
   const [activeChapterId, setActiveChapterId] = useState<string>('')
   const [chatWidth, setChatWidth] = useState(380)
+  const [showImportDialog, setShowImportDialog] = useState(false)
+  const [showReplaceDialog, setShowReplaceDialog] = useState(false)
+  // Bumped after a content-replacing import to force the editor to remount with fresh content.
+  const [editorReloadKey, setEditorReloadKey] = useState(0)
 
   // Real data from the backend.
   const { data: chapters = [], isLoading: chaptersLoading } = useChapters(projectId)
@@ -205,6 +211,18 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
     if (!next) setSubtitleOpen(false)
   }
 
+  // Replace the active chapter's content with imported HTML. Updates the cache
+  // synchronously, then bumps the editor key so it remounts with the new content.
+  const replaceActiveChapterContent = async (html: string) => {
+    if (!activeChapter) return
+    const chapterId = activeChapter.id
+    await updateChapter.mutateAsync({ chapterId, data: { content: html } })
+    queryClient.setQueryData<typeof chapters>(['chapters', projectId], (old) =>
+      old?.map((c) => (c.id === chapterId ? { ...c, content: html } : c))
+    )
+    setEditorReloadKey((k) => k + 1)
+  }
+
   const removeChapter = (chapterId: string) => {
     deleteChapter.mutate(chapterId, {
       onSuccess: () => {
@@ -227,8 +245,9 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
   const reduceMotion = useReducedMotion()
   const ease = [0.23, 1, 0.32, 1] as const
   const rise = reduceMotion ? 0 : 12
-  // Panels that slide in from the screen edge (sidebars).
-  const panelSpring = { type: 'spring', stiffness: 400, damping: 40 } as const
+  // Panels that open/close (sidebars + AI chat). A smooth eased tween rather
+  // than a spring, so they glide in without any overshoot/bounce.
+  const panelTransition = { duration: 0.28, ease } as const
 
 
   return (
@@ -256,23 +275,11 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
               <div className="flex items-center justify-between">
                 {/* Left Section */}
                 <div className="flex items-center gap-4">
-                  <motion.div whileTap={{ scale: 0.97 }}>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-9 w-9"
-                      title={showLeftSidebar ? 'Hide sidebar' : 'Show sidebar'}
-                      onClick={() => setShowLeftSidebar(!showLeftSidebar)}
-                    >
-                      <Menu className="h-5 w-5" />
-                    </Button>
-                  </motion.div>
-
-                  {onBack && (
+                  {onBack && !isFocusMode && (
                     <motion.div whileTap={{ scale: 0.97 }}>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={onBack}
                         className="gap-2"
                       >
@@ -281,7 +288,7 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
                       </Button>
                     </motion.div>
                   )}
-                  
+
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Feather className="h-5 w-5 text-primary shrink-0" />
                     <input
@@ -308,41 +315,59 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
                     switcher, then the writing actions. Labels live in tooltips
                     so the bar stays quiet and the center stays empty. */}
                 <div className="flex items-center gap-1.5">
-                  <div className="flex items-center gap-0.5 bg-secondary/50 p-0.5 rounded-lg">
-                    <Button
-                      variant={viewMode === 'write' ? 'default' : 'ghost'}
-                      size="icon"
-                      className="h-8 w-8"
-                      title="Write"
-                      aria-label="Write"
-                      onClick={() => setViewMode('write')}
-                    >
-                      <FileText className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant={viewMode === 'bible' ? 'default' : 'ghost'}
-                      size="icon"
-                      className="h-8 w-8"
-                      title="Story Bible"
-                      aria-label="Story Bible"
-                      onClick={() => setViewMode('bible')}
-                    >
-                      <BookOpen className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant={viewMode === 'research' ? 'default' : 'ghost'}
-                      size="icon"
-                      className="h-8 w-8"
-                      title="Research"
-                      aria-label="Research"
-                      onClick={() => setViewMode('research')}
-                    >
-                      <Search className="h-4 w-4" />
-                    </Button>
-                  </div>
+                  {!isFocusMode && (
+                    <>
+                      <div className="flex items-center gap-0.5 bg-secondary/50 p-0.5 rounded-lg">
+                        <Button
+                          variant={viewMode === 'write' ? 'default' : 'ghost'}
+                          size="icon"
+                          className="h-8 w-8"
+                          title="Write"
+                          aria-label="Write"
+                          onClick={() => setViewMode('write')}
+                        >
+                          <FileText className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant={viewMode === 'bible' ? 'default' : 'ghost'}
+                          size="icon"
+                          className="h-8 w-8"
+                          title="Story Bible"
+                          aria-label="Story Bible"
+                          onClick={() => setViewMode('bible')}
+                        >
+                          <BookOpen className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant={viewMode === 'research' ? 'default' : 'ghost'}
+                          size="icon"
+                          className="h-8 w-8"
+                          title="Research"
+                          aria-label="Research"
+                          onClick={() => setViewMode('research')}
+                        >
+                          <Search className="h-4 w-4" />
+                        </Button>
+                      </div>
 
-                  <div className="h-6 w-px bg-border/60 mx-1" />
+                      <div className="h-6 w-px bg-border/60 mx-1" />
 
+                      {viewMode === 'write' && activeChapter && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-9 w-9"
+                          title="Import file into this chapter (replaces content)"
+                          aria-label="Import file into this chapter"
+                          onClick={() => setShowReplaceDialog(true)}
+                        >
+                          <Upload className="h-5 w-5" />
+                        </Button>
+                      )}
+                    </>
+                  )}
+
+                  {/* AI assistant + focus toggle stay available in focus mode. */}
                   <Button
                     variant={showAIChat ? 'default' : 'ghost'}
                     size="icon"
@@ -375,14 +400,18 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
       <div className="relative flex-1 flex min-h-0">
         {/* Left Sidebar - Navigator */}
         <AnimatePresence>
-          {showLeftSidebar && !isFocusMode && (
+          {!isFocusMode && (
             <motion.aside
-              initial={{ x: reduceMotion ? 0 : -24, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: reduceMotion ? 0 : -24, opacity: 0 }}
-              transition={panelSpring}
-              className="w-80 shrink-0 flex flex-col bg-card/80 backdrop-blur-xl border-r border-border/50"
+              initial={{ width: reduceMotion ? 320 : 0, opacity: reduceMotion ? 1 : 0 }}
+              animate={{ width: 320, opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={reduceMotion ? { duration: 0 } : panelTransition}
+              className="shrink-0 overflow-hidden bg-card/80 backdrop-blur-xl border-r border-border/50"
             >
+              {/* Fixed-width flex column so the content doesn't reflow while the
+                  aside's width animates — the writing column then expands/collapses
+                  smoothly instead of snapping when focus mode toggles. */}
+              <div className="w-80 h-full flex flex-col">
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
                 {/* Chapters Section */}
                 <div>
@@ -398,16 +427,27 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
                       )}
                       <h3 className="text-sm font-semibold">Chapters</h3>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7"
-                      title="Add chapter"
-                      disabled={createChapter.isPending}
-                      onClick={(e) => { e.stopPropagation(); addNewChapter(); }}
-                    >
-                      <Plus className="h-4 w-4" />
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7"
+                        title="Import chapters from .docx / .pdf"
+                        onClick={(e) => { e.stopPropagation(); setShowImportDialog(true); }}
+                      >
+                        <Upload className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7"
+                        title="Add chapter"
+                        disabled={createChapter.isPending}
+                        onClick={(e) => { e.stopPropagation(); addNewChapter(); }}
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
 
                   <AnimatePresence>
@@ -592,6 +632,7 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
                   </div>
                 </div>
               </div>
+              </div>
             </motion.aside>
           )}
         </AnimatePresence>
@@ -681,7 +722,7 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
                             that chapter's content when the active chapter
                             changes (a freshly added chapter starts empty). */}
                         <RichTextEditor
-                          key={activeChapterId || 'project'}
+                          key={`${activeChapterId || 'project'}-${editorReloadKey}`}
                           ref={editorRef}
                           projectId={projectId}
                           chapterId={activeChapterId}
@@ -763,24 +804,22 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
               </motion.div>
             </div>
 
-            {/* Floating Word Count */}
+            {/* Floating word count — a quiet aid, shown only in focus mode where
+                the sidebar (which already shows this) is hidden. In normal mode
+                the sidebar footer carries the count, so this stays out of the way. */}
             <AnimatePresence>
-              {viewMode === 'write' && wordCount > 0 && (
+              {viewMode === 'write' && wordCount > 0 && isFocusMode && (
                 <motion.div
-                  initial={{ opacity: 0, y: rise }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: rise }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   transition={{ duration: 0.2, ease }}
-                  className="fixed bottom-8 right-8 z-30"
+                  className="fixed bottom-6 z-30 select-none pointer-events-none"
                   style={{ right: showAIChat ? '404px' : '32px' }}
                 >
-                  <div className="bg-card/80 backdrop-blur-xl border border-border/50 rounded-xl px-6 py-4 shadow-xl">
-                    <div className="text-sm text-muted-foreground mb-1">Chapter Progress</div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-bold text-primary">{wordCount.toLocaleString()}</span>
-                      <span className="text-sm text-muted-foreground">words</span>
-                    </div>
-                  </div>
+                  <span className="text-xs tabular-nums text-muted-foreground/60">
+                    {wordCount.toLocaleString()} words
+                  </span>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -798,25 +837,53 @@ export function EnhancedProjectWorkspace({ projectId, projectTitle = "Untitled",
           </div>
         </motion.div>
 
-        {/* Right Sidebar - AI Chat */}
-        <AnimatePresence>
+        {/* Right Sidebar - AI Chat.
+            We animate the wrapper's WIDTH (and clip a fixed-width child inside)
+            rather than translating it in. The panel pushes the writing column,
+            so an x-transform would reserve the full slot instantly (one jump)
+            while sliding over it (a second) — animating width lets the column
+            shrink smoothly in step with the panel, with no layout jerk. */}
+        <AnimatePresence initial={false}>
           {showAIChat && (
             <motion.div
-              initial={{ x: reduceMotion ? 0 : 400, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: reduceMotion ? 0 : 400, opacity: 0 }}
-              transition={panelSpring}
-              className="shrink-0 z-30"
+              initial={{ width: 0 }}
+              animate={{ width: chatWidth }}
+              exit={{ width: 0 }}
+              transition={reduceMotion ? { duration: 0 } : panelTransition}
+              className="shrink-0 z-30 overflow-hidden"
             >
-              <AIChat
-                width={chatWidth}
-                onWidthChange={setChatWidth}
-                projectId={projectId}
-              />
+              <div style={{ width: chatWidth }} className="h-full">
+                <AIChat
+                  width={chatWidth}
+                  onWidthChange={setChatWidth}
+                  projectId={projectId}
+                />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
+
+      <ImportDialog
+        open={showImportDialog}
+        onOpenChange={setShowImportDialog}
+        mode="chapter"
+        projectId={projectId}
+        startOrder={chapters.length + 1}
+        onImported={() => {
+          setExpandedSections((prev) => new Set(prev).add('chapters'))
+          setViewMode('write')
+        }}
+      />
+
+      {/* Import a file into the current chapter, replacing its content */}
+      <ImportDialog
+        open={showReplaceDialog}
+        onOpenChange={setShowReplaceDialog}
+        mode="replace"
+        projectId={projectId}
+        onReplace={replaceActiveChapterContent}
+      />
     </div>
   )
 }

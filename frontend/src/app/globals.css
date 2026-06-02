@@ -233,10 +233,52 @@
   @apply text-2xl font-medium mb-4 mt-8 text-foreground leading-tight;
 }
 
+/* Clean, modern reading rhythm (Medium-like): comfortable spacing between
+   paragraphs and a relaxed line-height, rather than a hard manuscript indent. */
 .story-content .ProseMirror p,
 .story-content p,
 .prose-writer .ProseMirror p {
-  @apply mb-6 leading-loose;
+  margin: 0 0 1.4em;
+  line-height: 1.8;
+}
+
+/* Justified prose hyphenates a touch for an even right edge. */
+.story-content .ProseMirror p[style*="text-align: justify"],
+.prose-writer .ProseMirror p[style*="text-align: justify"] {
+  hyphens: auto;
+}
+
+/* Scene / section break — three centered dots (real markup, see SceneBreak node)
+   rather than a hard rule. */
+.story-content [data-scene-break],
+.prose-writer [data-scene-break] {
+  margin: 2.5rem 0;
+  text-align: center;
+  user-select: none;
+}
+
+.story-content .scene-break-dots,
+.prose-writer .scene-break-dots {
+  color: hsl(var(--muted-foreground));
+  font-size: 1.1em;
+  letter-spacing: 0.6em;
+  /* trailing letter-spacing nudges the group right; pull it back to center */
+  padding-left: 0.6em;
+}
+
+.prose-writer .ProseMirror [data-scene-break].ProseMirror-selectednode {
+  outline: none;
+  background: hsl(var(--accent) / 0.4);
+  border-radius: 0.375rem;
+}
+
+/* Best-effort fallback for any legacy raw <hr> in older saved content. */
+.story-content hr,
+.prose-writer hr {
+  border: none;
+  border-top: 1px solid hsl(var(--border));
+  width: 30%;
+  margin: 2.5rem auto;
 }
 
 .story-content .ProseMirror blockquote,

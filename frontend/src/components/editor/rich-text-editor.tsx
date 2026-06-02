@@ -1,14 +1,19 @@
 'use client'
 
 import { useEditor, EditorContent } from '@tiptap/react'
+import { BubbleMenu, FloatingMenu } from '@tiptap/react/menus'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import CharacterCount from '@tiptap/extension-character-count'
 import Typography from '@tiptap/extension-typography'
 import Link from '@tiptap/extension-link'
 import Image from '@tiptap/extension-image'
+import TextAlign from '@tiptap/extension-text-align'
+import Superscript from '@tiptap/extension-superscript'
+import Subscript from '@tiptap/extension-subscript'
 import { MathExtension } from './extensions/math-extension'
 import { MermaidExtension } from './extensions/mermaid-extension'
+import { SceneBreak } from './extensions/scene-break'
 import 'katex/dist/katex.min.css'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -22,13 +27,16 @@ import {
   Quote,
   Heading1,
   Heading2,
-  Heading3,
   Link as LinkIcon,
   Image as ImageIcon,
-  Type,
   AlignLeft,
   AlignCenter,
-  AlignRight
+  AlignRight,
+  AlignJustify,
+  Plus,
+  SeparatorHorizontal,
+  Superscript as SuperscriptIcon,
+  Subscript as SubscriptIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useState, useEffect, forwardRef, useImperativeHandle, useCallback, useRef } from 'react'
@@ -47,7 +55,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogFooter
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
@@ -60,8 +67,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Sparkles, PenTool, RefreshCw, FileText, Download } from 'lucide-react'
-import { useExport } from '@/hooks/use-export'
+import { Sparkles, PenTool, RefreshCw, FileText } from 'lucide-react'
 
 interface AIOptions {
   creativity: number
@@ -95,8 +101,6 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(({
   chapterId,
   enableAutoSave = true
 }, ref) => {
-  const [showFloatingToolbar, setShowFloatingToolbar] = useState(false)
-  const [toolbarPosition, setToolbarPosition] = useState({ top: 0, left: 0 })
   const [selectedText, setSelectedText] = useState('')
   const [showAIOptions, setShowAIOptions] = useState(false)
   const [aiAction, setAiAction] = useState<'write' | 'rewrite' | 'describe' | null>(null)
@@ -112,7 +116,6 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(({
   const [savedFlash, setSavedFlash] = useState(false)
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const { getToken } = useAuth()
-  const { exportToPdf, exportToEpub, isExporting } = useExport()
 
   // Briefly flash "Saved" after each successful save, then fade out — so the
   // confirmation is transient rather than a permanently displayed status line.
@@ -164,6 +167,8 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(({
         heading: {
           levels: [1, 2, 3],
         },
+        // Replaced by the custom SceneBreak node (three-dot section break).
+        horizontalRule: false,
       }),
       Placeholder.configure({
         placeholder,
@@ -183,6 +188,18 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(({
           class: 'max-w-full h-auto rounded-lg',
         },
       }),
+      // Manuscript alignment: applies to paragraphs and headings, with justify
+      // available for a typeset, book-like look. Underline & HorizontalRule
+      // (scene break) ship with StarterKit and need no separate extension.
+      TextAlign.configure({
+        types: ['heading', 'paragraph'],
+        alignments: ['left', 'center', 'right', 'justify'],
+      }),
+      // Superscript / subscript for "x²" (to-the-power-of) and "H₂O" style text.
+      // The two are mutually exclusive — toggling one clears the other.
+      Superscript,
+      Subscript,
+      SceneBreak,
       MathExtension,
       MermaidExtension,
     ],
@@ -207,47 +224,9 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(({
       }
     },
     onSelectionUpdate: ({ editor }) => {
+      // Track the current selection text for the AI options dialog preview.
       const { from, to } = editor.state.selection
-      const isEmpty = from === to
-
-      if (!isEmpty && editable) {
-        // Get selected text
-        const selectedText = editor.state.doc.textBetween(from, to, ' ')
-        setSelectedText(selectedText)
-
-        setShowFloatingToolbar(true)
-
-        // Calculate toolbar position
-        const { view } = editor
-        const { state } = view
-        const { selection } = state
-        const { $from } = selection
-
-        const coords = view.coordsAtPos($from.pos)
-        const editorRect = view.dom.getBoundingClientRect()
-
-        // Calculate toolbar position closer to selection
-        const toolbarHeight = 40 // Approximate toolbar height
-        const toolbarWidth = 400 // Width for all formatting buttons + AI menu
-
-        let top = coords.top - editorRect.top - toolbarHeight - 10
-        let left = coords.left - editorRect.left - (toolbarWidth / 2)
-
-        // Boundary checks
-        if (top < 10) {
-          top = coords.bottom - editorRect.top + 10 // Show below selection if too close to top
-        }
-        if (left < 10) {
-          left = 10
-        } else if (left + toolbarWidth > editorRect.width - 10) {
-          left = editorRect.width - toolbarWidth - 10
-        }
-
-        setToolbarPosition({ top, left })
-      } else {
-        setShowFloatingToolbar(false)
-        setSelectedText('')
-      }
+      setSelectedText(from === to ? '' : editor.state.doc.textBetween(from, to, ' '))
     },
   })
 
@@ -325,6 +304,24 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(({
     setShowAIOptions(true)
   }
 
+  const insertLink = () => {
+    if (!editor) return
+    const previous = editor.getAttributes('link').href as string | undefined
+    const url = window.prompt('Link URL', previous || 'https://')
+    if (url === null) return
+    if (url === '') {
+      editor.chain().focus().extendMarkRange('link').unsetLink().run()
+      return
+    }
+    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run()
+  }
+
+  const insertImage = () => {
+    if (!editor) return
+    const url = window.prompt('Image URL')
+    if (url) editor.chain().focus().setImage({ src: url }).run()
+  }
+
   if (!editor) {
     return (
       <div className={cn("bg-background h-full flex flex-col", className)}>
@@ -339,191 +336,197 @@ export const RichTextEditor = forwardRef<any, RichTextEditorProps>(({
     )
   }
 
-  const ToolbarButton = ({
+  // A quiet pill button used inside the floating menus.
+  const MenuButton = ({
     onClick,
     isActive = false,
     disabled = false,
+    title,
     children,
-    className
   }: {
     onClick: () => void
     isActive?: boolean
     disabled?: boolean
+    title?: string
     children: React.ReactNode
-    className?: string
   }) => (
-    <Button
-      variant={isActive ? "default" : "ghost"}
-      size="sm"
+    <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
-      className={cn("h-8 w-8 p-0", className)}
+      title={title}
+      className={cn(
+        'inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors',
+        'hover:bg-accent hover:text-accent-foreground disabled:opacity-40',
+        isActive ? 'bg-accent text-accent-foreground' : 'text-popover-foreground'
+      )}
     >
       {children}
-    </Button>
+    </button>
   )
+
+  const MenuDivider = () => <div className="mx-0.5 h-5 w-px shrink-0 bg-border/70" />
 
   return (
     <div className={cn("bg-background relative h-full flex flex-col", className)}>
-      {/* Floating Toolbar */}
-      {editable && showFloatingToolbar && (
-        <div
-          className="absolute z-[9999] bg-popover text-popover-foreground border border-border rounded-lg shadow-xl p-2 flex items-center gap-1 animate-in fade-in-0 zoom-in-95 duration-200"
-          style={{
-            top: `${toolbarPosition.top}px`,
-            left: `${toolbarPosition.left}px`,
-          }}
+      {/* Selection bubble — appears over highlighted text, Medium-style: inline
+          formatting, structure, alignment, link, and AI, with nothing pinned to
+          the page when you're just writing. */}
+      {editable && (
+        <BubbleMenu
+          editor={editor}
+          // Render into <body> with a viewport-relative strategy so the popup is
+          // positioned against the selection rather than a transformed ancestor
+          // (the workspace animates panels with framer-motion, which breaks
+          // absolute positioning against an offset parent).
+          appendTo={typeof document !== 'undefined' ? document.body : undefined}
+          options={{ strategy: 'fixed', placement: 'top' }}
+          className="z-[9999] flex items-center gap-0.5 rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-xl"
         >
-          <ToolbarButton
-            onClick={() => editor.chain().focus().toggleBold().run()}
-            isActive={editor.isActive('bold')}
-            className="text-popover-foreground hover:bg-accent"
-          >
+          <MenuButton onClick={() => editor.chain().focus().toggleBold().run()} isActive={editor.isActive('bold')} title="Bold">
             <Bold className="h-4 w-4" />
-          </ToolbarButton>
-
-          <ToolbarButton
-            onClick={() => editor.chain().focus().toggleItalic().run()}
-            isActive={editor.isActive('italic')}
-            className="text-popover-foreground hover:bg-accent"
-          >
+          </MenuButton>
+          <MenuButton onClick={() => editor.chain().focus().toggleItalic().run()} isActive={editor.isActive('italic')} title="Italic">
             <Italic className="h-4 w-4" />
-          </ToolbarButton>
-
-          <ToolbarButton
-            onClick={() => editor.chain().focus().toggleStrike().run()}
-            isActive={editor.isActive('strike')}
-            className="text-popover-foreground hover:bg-accent"
-          >
+          </MenuButton>
+          <MenuButton onClick={() => editor.chain().focus().toggleUnderline().run()} isActive={editor.isActive('underline')} title="Underline">
+            <Underline className="h-4 w-4" />
+          </MenuButton>
+          <MenuButton onClick={() => editor.chain().focus().toggleStrike().run()} isActive={editor.isActive('strike')} title="Strikethrough">
             <Strikethrough className="h-4 w-4" />
-          </ToolbarButton>
+          </MenuButton>
+          <MenuButton onClick={() => editor.chain().focus().toggleSuperscript().run()} isActive={editor.isActive('superscript')} title="Superscript (to the power of)">
+            <SuperscriptIcon className="h-4 w-4" />
+          </MenuButton>
+          <MenuButton onClick={() => editor.chain().focus().toggleSubscript().run()} isActive={editor.isActive('subscript')} title="Subscript">
+            <SubscriptIcon className="h-4 w-4" />
+          </MenuButton>
 
-          <div className="w-px h-6 bg-border mx-1" />
+          <MenuDivider />
 
-          <ToolbarButton
-            onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-            isActive={editor.isActive('heading', { level: 1 })}
-            className="text-popover-foreground hover:bg-accent"
-          >
+          <MenuButton onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} isActive={editor.isActive('heading', { level: 1 })} title="Heading 1">
             <Heading1 className="h-4 w-4" />
-          </ToolbarButton>
-
-          <ToolbarButton
-            onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-            isActive={editor.isActive('heading', { level: 2 })}
-            className="text-popover-foreground hover:bg-accent"
-          >
+          </MenuButton>
+          <MenuButton onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} isActive={editor.isActive('heading', { level: 2 })} title="Heading 2">
             <Heading2 className="h-4 w-4" />
-          </ToolbarButton>
-
-          <ToolbarButton
-            onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-            isActive={editor.isActive('heading', { level: 3 })}
-            className="text-popover-foreground hover:bg-accent"
-          >
-            <Heading3 className="h-4 w-4" />
-          </ToolbarButton>
-
-          <div className="w-px h-6 bg-border mx-1" />
-
-          <ToolbarButton
-            onClick={() => editor.chain().focus().toggleBulletList().run()}
-            isActive={editor.isActive('bulletList')}
-            className="text-popover-foreground hover:bg-accent"
-          >
-            <List className="h-4 w-4" />
-          </ToolbarButton>
-
-          <ToolbarButton
-            onClick={() => editor.chain().focus().toggleOrderedList().run()}
-            isActive={editor.isActive('orderedList')}
-            className="text-popover-foreground hover:bg-accent"
-          >
-            <ListOrdered className="h-4 w-4" />
-          </ToolbarButton>
-
-          <ToolbarButton
-            onClick={() => editor.chain().focus().toggleBlockquote().run()}
-            isActive={editor.isActive('blockquote')}
-            className="text-popover-foreground hover:bg-accent"
-          >
+          </MenuButton>
+          <MenuButton onClick={() => editor.chain().focus().toggleBlockquote().run()} isActive={editor.isActive('blockquote')} title="Quote">
             <Quote className="h-4 w-4" />
-          </ToolbarButton>
+          </MenuButton>
 
-          <div className="w-px h-6 bg-border mx-1" />
+          <MenuDivider />
 
-          {/* Export Menu */}
+          {/* Alignment */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0 text-popover-foreground hover:bg-accent"
-                disabled={isExporting}
+              <button
+                type="button"
+                title="Alignment"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-popover-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
               >
-                <Download className="h-4 w-4" />
-              </Button>
+                {editor.isActive({ textAlign: 'center' }) ? <AlignCenter className="h-4 w-4" />
+                  : editor.isActive({ textAlign: 'right' }) ? <AlignRight className="h-4 w-4" />
+                  : editor.isActive({ textAlign: 'justify' }) ? <AlignJustify className="h-4 w-4" />
+                  : <AlignLeft className="h-4 w-4" />}
+              </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuLabel>Export</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => {
-                const content = editor.getHTML()
-                exportToPdf('editor-content', {
-                  title: 'My Document',
-                  author: 'Me',
-                  watermark: 'DRAFT'
-                })
-              }}>
-                Export as PDF
+              <DropdownMenuItem onClick={() => editor.chain().focus().setTextAlign('left').run()}>
+                <AlignLeft className="mr-2 h-4 w-4" /> Left
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => {
-                const content = editor.getHTML()
-                exportToEpub(content, {
-                  title: 'My Document',
-                  author: 'Me',
-                  watermark: 'DRAFT'
-                })
-              }}>
-                Export as EPUB
+              <DropdownMenuItem onClick={() => editor.chain().focus().setTextAlign('center').run()}>
+                <AlignCenter className="mr-2 h-4 w-4" /> Center
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => editor.chain().focus().setTextAlign('right').run()}>
+                <AlignRight className="mr-2 h-4 w-4" /> Right
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => editor.chain().focus().setTextAlign('justify').run()}>
+                <AlignJustify className="mr-2 h-4 w-4" /> Justify
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <div className="w-px h-6 bg-border mx-1" />
+          <MenuButton onClick={insertLink} isActive={editor.isActive('link')} title="Link">
+            <LinkIcon className="h-4 w-4" />
+          </MenuButton>
 
-          {/* AI Menu */}
+          <MenuDivider />
+
+          {/* AI */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-3 text-popover-foreground hover:bg-accent"
+              <button
+                type="button"
                 disabled={isAILoading}
+                title="AI assistant"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-popover-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-40"
               >
-                <Sparkles className="h-4 w-4 mr-2" />
-                AI
-                {isAILoading && <div className="ml-2 w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />}
-              </Button>
+                <Sparkles className="h-4 w-4" />
+                <span className="text-xs font-medium">AI</span>
+                {isAILoading && <div className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />}
+              </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-48">
-              <DropdownMenuLabel>AI Actions</DropdownMenuLabel>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuLabel>AI actions</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => handleAIAction('write')}>
-                <PenTool className="h-4 w-4 mr-2" />
-                Write
+                <PenTool className="mr-2 h-4 w-4" /> Write
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleAIAction('rewrite')}>
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Rewrite
+                <RefreshCw className="mr-2 h-4 w-4" /> Rewrite
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleAIAction('describe')}>
-                <FileText className="h-4 w-4 mr-2" />
-                Describe
+                <FileText className="mr-2 h-4 w-4" /> Describe
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
+
+        </BubbleMenu>
+      )}
+
+      {/* Insert ("+") menu — appears at the start of an empty line, Medium-style.
+          This is where structural inserts like a scene break live. */}
+      {editable && (
+        <FloatingMenu
+          editor={editor}
+          appendTo={typeof document !== 'undefined' ? document.body : undefined}
+          options={{ strategy: 'fixed', placement: 'left-start' }}
+          className="z-[9999] flex items-center"
+        >
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                title="Insert"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" side="bottom" className="w-48">
+              <DropdownMenuLabel>Insert</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => editor.chain().focus().setHorizontalRule().run()}>
+                <SeparatorHorizontal className="mr-2 h-4 w-4" /> Scene / section break
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={insertImage}>
+                <ImageIcon className="mr-2 h-4 w-4" /> Image
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>
+                <Heading2 className="mr-2 h-4 w-4" /> Heading
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => editor.chain().focus().toggleBlockquote().run()}>
+                <Quote className="mr-2 h-4 w-4" /> Quote
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => editor.chain().focus().toggleBulletList().run()}>
+                <List className="mr-2 h-4 w-4" /> Bulleted list
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+                <ListOrdered className="mr-2 h-4 w-4" /> Numbered list
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </FloatingMenu>
       )}
 
       {/* AI Options Dialog */}

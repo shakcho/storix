@@ -43,11 +43,13 @@ import {
   Clock,
   Target,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  Upload
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useProjects, useCreateProject, useDeleteProject, Project } from '@/hooks/use-projects'
 import { toast } from '@/hooks/use-toast'
+import { ImportDialog } from '@/components/project/import-dialog'
 
 interface ProjectsListProps {
   userId: string
@@ -80,6 +82,9 @@ export function ProjectsList({ userId }: ProjectsListProps) {
   // Create-project dialog: the user names the project before it's created.
   const [showCreateDialog, setShowCreateDialog] = useState(false)
   const [newProjectTitle, setNewProjectTitle] = useState('')
+
+  // Import-project dialog.
+  const [showImportDialog, setShowImportDialog] = useState(false)
 
   const projects = projectsData?.projects || []
 
@@ -253,10 +258,16 @@ export function ProjectsList({ userId }: ProjectsListProps) {
           </Select>
         </div>
         
-        <Button onClick={openCreateDialog}>
-          <Plus className="h-4 w-4 mr-2" />
-          New Project
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setShowImportDialog(true)}>
+            <Upload className="h-4 w-4 mr-2" />
+            Import
+          </Button>
+          <Button onClick={openCreateDialog}>
+            <Plus className="h-4 w-4 mr-2" />
+            New Project
+          </Button>
+        </div>
       </div>
 
       {/* Stats Cards */}
@@ -495,6 +506,16 @@ export function ProjectsList({ userId }: ProjectsListProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Import-project dialog */}
+      <ImportDialog
+        open={showImportDialog}
+        onOpenChange={setShowImportDialog}
+        mode="project"
+        onImported={(projectId) => {
+          if (projectId) router.push(`/dashboard/project/${projectId}`)
+        }}
+      />
     </div>
   )
 }
