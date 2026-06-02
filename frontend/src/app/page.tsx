@@ -5,7 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { ArrowRight, BookOpen, Users, Zap, Shield, Globe } from 'lucide-react'
 import Link from 'next/link'
-import { AuthStatus } from '@/components/auth-status'
 
 export default async function HomePage() {
   try {
@@ -38,11 +37,6 @@ export default async function HomePage() {
           </div>
         </nav>
       </header>
-
-      {/* Auth Status Debug */}
-      <div className="container mx-auto px-4 py-4">
-        <AuthStatus />
-      </div>
 
       {/* Hero Section */}
       <main className="container mx-auto px-4 py-16">
